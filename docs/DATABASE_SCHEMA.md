@@ -119,5 +119,10 @@ Fonctions : `app.set_updated_by()`, `app.guard_same_club()` (phase, schéma et t
 - `rpe_records` : charge hors entraînement (`match` lié à un match, unique par joueuse ; `complementaire` / `autre` avec intitulé), minutes, RPE 0-10, `srpe` calculé ; date d'un match = coup d'envoi (heure d'Abidjan) ; pas d'activité future.
 - RLS : lecture `sportscience.read` ; écriture des tests `sportscience.write` ; écriture des RPE `sportscience.write` ou `planning.write` (comme les présences). Aucune donnée médicale.
 
+## Données GPS (migration 019)
+- `gps_sessions` : une importation (date non future, intitulé, capteur, nom du fichier, lien facultatif à une séance **ou** un match du club).
+- `gps_metrics` : une ligne par joueuse et par exercice (`drill` vide = session entière, unique par importation) ; durée, distances (totale, haute intensité, sprint), vitesse max (≤ 45 km/h), sprints, accélérations, décélérations, FC moyenne et max, charge mécanique ; bornes et cohérence (haute intensité et sprint ≤ distance totale, FC moyenne ≤ FC max, au moins une mesure) ; `raw` = ligne d'origine (≤ 8 Ko).
+- RLS : lecture `sportscience.read`, écriture `sportscience.write`. Audit des importations.
+
 ## Tables prévues (phases 3 à 6)
 Conformément au §45 du cahier des charges : planification, compétition complète (`match_squads`, `lineups` avec statut de workflow et historique, `match_events`, `delegations`…), tactique (`game_models`, `game_model_versions`…), performance (`evaluation_frameworks`, `framework_versions`, `position_criteria_weights`, `evaluation_scores`, `evaluation_evidence`, `performance_snapshots`…), vidéo (`videos`, `video_clips`, `clip_players`, `video_access_grants`…), développement, sport science, schéma `medical` séparé, `approval_workflows` / `approval_history`, `ai_reports` / `ai_report_sources`.

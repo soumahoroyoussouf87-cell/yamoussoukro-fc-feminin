@@ -113,6 +113,11 @@ Toutes les valeurs proviennent des données saisies. « Non évalué » signifie
 - La charge vient du **RPE** (effort ressenti de 0 à 10) × minutes. Pour les entraînements, saisis-le dans les présences de la fiche de séance ; pour les matchs et les séances complémentaires, dans **RPE matchs et séances complémentaires**.
 - **Charges d'entraînement** montre, pour chaque joueuse, la charge de la semaine, le ratio aigu/chronique (après 3 semaines de données) et la monotonie. Les joueuses en « pic de charge » apparaissent en premier. Ce sont des repères pour le staff, pas un diagnostic.
 
+## Données GPS (Phase 5, 28/11/2026)
+- Dans le logiciel du capteur, exporte la séance au format **CSV** (une ligne par joueuse, ou par joueuse et par exercice).
+- Menu **Sport science › Données GPS › Importer un fichier** : choisis le fichier. Les colonnes et les joueuses sont reconnues automatiquement ; corrige si besoin (une joueuse non reconnue reste « Ne pas importer »).
+- Vérifie le tableau final : les lignes en orange sont écartées avec la raison. Clique sur « Importer ». Les valeurs sont celles du fichier, sans correction.
+
 ## Montage MP4 d'une séance vidéo (28/11/2026)
 - Ouvre la playlist, puis « Exporter le montage en MP4 ». Sur un **ordinateur** (Chrome ou Edge), choisis pour chaque vidéo le **fichier d'origine** (celui que tu as mis sur YouTube, sans l'avoir recoupé).
 - Coche ce que tu veux : carton d'ouverture, carton avant chaque séquence, arrêts sur image avec tes dessins. Pour une séance avec les joueuses, laisse décoché « fait et interprétation ».

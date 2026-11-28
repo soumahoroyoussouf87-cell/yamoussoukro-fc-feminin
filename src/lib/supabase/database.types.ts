@@ -1032,6 +1032,76 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"gps_metrics": {
+                  Row: {
+                    "accelerations": number | null,"club_id": string,"created_at": string,"decelerations": number | null,"drill": string,"duration_min": number | null,"gps_session_id": string,"hr_avg": number | null,"hr_max": number | null,"hsr_distance_m": number | null,"id": string,"max_speed_kmh": number | null,"player_id": string,"player_load": number | null,"raw": NonNullable<Json>,"sprint_distance_m": number | null,"sprints": number | null,"total_distance_m": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accelerations"?: number | null,"club_id": string,"created_at"?: string,"decelerations"?: number | null,"drill"?: string,"duration_min"?: number | null,"gps_session_id": string,"hr_avg"?: number | null,"hr_max"?: number | null,"hsr_distance_m"?: number | null,"id"?: string,"max_speed_kmh"?: number | null,"player_id": string,"player_load"?: number | null,"raw"?: NonNullable<Json>,"sprint_distance_m"?: number | null,"sprints"?: number | null,"total_distance_m"?: number | null
+                  }
+                  Update: {
+                    "accelerations"?: number | null,"club_id"?: string,"created_at"?: string,"decelerations"?: number | null,"drill"?: string,"duration_min"?: number | null,"gps_session_id"?: string,"hr_avg"?: number | null,"hr_max"?: number | null,"hsr_distance_m"?: number | null,"id"?: string,"max_speed_kmh"?: number | null,"player_id"?: string,"player_load"?: number | null,"raw"?: NonNullable<Json>,"sprint_distance_m"?: number | null,"sprints"?: number | null,"total_distance_m"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gps_metrics_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gps_metrics_gps_session_id_fkey"
+      columns: ["gps_session_id"]
+isOneToOne: false
+      referencedRelation: "gps_sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gps_metrics_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_current_availability"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "gps_metrics_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"gps_sessions": {
+                  Row: {
+                    "club_id": string,"created_at": string,"file_name": string | null,"id": string,"imported_by": string | null,"label": string,"match_id": string | null,"notes": string | null,"session_date": string,"source": string,"training_session_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id": string,"created_at"?: string,"file_name"?: string | null,"id"?: string,"imported_by"?: string | null,"label": string,"match_id"?: string | null,"notes"?: string | null,"session_date": string,"source": string,"training_session_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "club_id"?: string,"created_at"?: string,"file_name"?: string | null,"id"?: string,"imported_by"?: string | null,"label"?: string,"match_id"?: string | null,"notes"?: string | null,"session_date"?: string,"source"?: string,"training_session_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gps_sessions_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gps_sessions_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "gps_sessions_training_session_id_fkey"
+      columns: ["training_session_id"]
+isOneToOne: false
+      referencedRelation: "training_sessions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"individual_evaluations": {
                   Row: {
                     "club_id": string,"comment": string | null,"created_at": string,"evaluation_session_id": string,"evaluator_id": string | null,"framework_key": string,"id": string,"minutes_played": number | null,"player_id": string,"position_id": string | null,"updated_at": string
