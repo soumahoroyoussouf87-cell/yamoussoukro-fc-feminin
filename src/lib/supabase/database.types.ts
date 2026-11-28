@@ -139,6 +139,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"clip_players": {
+                  Row: {
+                    "clip_id": string,"club_id": string,"created_at": string,"id": string,"player_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clip_id": string,"club_id": string,"created_at"?: string,"id"?: string,"player_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "clip_id"?: string,"club_id"?: string,"created_at"?: string,"id"?: string,"player_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clip_players_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: false
+      referencedRelation: "video_clips"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "clip_players_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "clip_players_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_current_availability"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "clip_players_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"clubs": {
                   Row: {
                     "city": string | null,"country": string,"created_at": string,"id": string,"logo_path": string | null,"name": string,"short_name": string | null,"tagline": string | null,"updated_at": string
@@ -2310,6 +2348,70 @@ isOneToOne: false
       columns: ["team_id"]
 isOneToOne: false
       referencedRelation: "teams"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"video_clips": {
+                  Row: {
+                    "club_id": string,"created_at": string,"created_by": string | null,"end_s": number,"fact": string | null,"id": string,"interpretation": string | null,"moment": string | null,"qualification": string,"scope": string,"sector_code": string | null,"start_s": number,"title": string,"updated_at": string,"video_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id": string,"created_at"?: string,"created_by"?: string | null,"end_s": number,"fact"?: string | null,"id"?: string,"interpretation"?: string | null,"moment"?: string | null,"qualification"?: string,"scope"?: string,"sector_code"?: string | null,"start_s": number,"title": string,"updated_at"?: string,"video_id": string
+                  }
+                  Update: {
+                    "club_id"?: string,"created_at"?: string,"created_by"?: string | null,"end_s"?: number,"fact"?: string | null,"id"?: string,"interpretation"?: string | null,"moment"?: string | null,"qualification"?: string,"scope"?: string,"sector_code"?: string | null,"start_s"?: number,"title"?: string,"updated_at"?: string,"video_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "video_clips_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "video_clips_video_id_fkey"
+      columns: ["video_id"]
+isOneToOne: false
+      referencedRelation: "videos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"videos": {
+                  Row: {
+                    "club_id": string,"created_at": string,"created_by": string | null,"duration_s": number | null,"external_id": string,"id": string,"kind": string,"match_id": string | null,"notes": string | null,"opponent_id": string | null,"provider": string,"recorded_on": string | null,"title": string,"training_session_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id": string,"created_at"?: string,"created_by"?: string | null,"duration_s"?: number | null,"external_id": string,"id"?: string,"kind"?: string,"match_id"?: string | null,"notes"?: string | null,"opponent_id"?: string | null,"provider"?: string,"recorded_on"?: string | null,"title": string,"training_session_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "club_id"?: string,"created_at"?: string,"created_by"?: string | null,"duration_s"?: number | null,"external_id"?: string,"id"?: string,"kind"?: string,"match_id"?: string | null,"notes"?: string | null,"opponent_id"?: string | null,"provider"?: string,"recorded_on"?: string | null,"title"?: string,"training_session_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "videos_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "videos_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "videos_opponent_id_fkey"
+      columns: ["opponent_id"]
+isOneToOne: false
+      referencedRelation: "opponents"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "videos_training_session_id_fkey"
+      columns: ["training_session_id"]
+isOneToOne: false
+      referencedRelation: "training_sessions"
       referencedColumns: ["id"]
     }
                   ]

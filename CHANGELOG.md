@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## [0.10.0] — 2026-11-28 — Phase 4 · livraison 2 : vidéothèque
+
+### Ajouté
+- Vidéothèque (migration 016) hébergée sur YouTube en « non répertorié », choix du club du 28/11/2026 : on colle le lien, la plateforme n'enregistre que l'identifiant de la vidéo (aucun fichier). Type (match, entraînement, adversaire, autre), match, séance ou adversaire liés, date, durée facultative. Une même vidéo ne peut être ajoutée deux fois.
+- Poste vidéo : lecteur YouTube (domaine sans cookie), découpage en séquences avec début / fin saisis à la main ou pris sur le lecteur (touches I et O), prévisualisation, frise colorée, liste filtrable. Si le lecteur avancé de YouTube est bloqué, un lecteur simple reste disponible et les temps se saisissent à la main.
+- Séquences : intervalle sur la vidéo (aucune copie), portée individuelle (plusieurs joueuses), sectorielle ou collective, moment du jeu, qualification couleur (vert positive, rouge à corriger, orange à améliorer, bleu référence, violet objectif, gris neutre), fait observé et interprétation séparés. La base refuse une séquence qui dépasse la durée de la vidéo, de plus de 30 minutes, ou une joueuse d'un autre club ; le lien d'une vidéo découpée ne peut plus changer.
+- Vidéothèques individuelle, sectorielle et collective (filtres joueuse, secteur, moment, qualification) ; vidéos d'entraînement et analyse adverse ; section « Vidéos » sur la fiche adversaire ; raccourci « Importer une vidéo » sur le tableau de bord.
+- Accès réservé au staff (`video.read` / `video.write`) : un lien non répertorié montre la vidéo entière à qui le possède, la plateforme ne le communique donc pas aux joueuses.
+
 ## [0.9.0] — 2026-11-27 — Phase 4 · livraison 1 : plans de développement (PDI)
 
 ### Ajouté

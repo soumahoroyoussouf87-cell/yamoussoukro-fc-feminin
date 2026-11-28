@@ -101,11 +101,12 @@ export const NAVIGATION: NavSection[] = [
   {
     title: "Analyse vidéo",
     items: [
-      { label: "Vidéothèque individuelle", icon: Video, phase: 4 },
-      { label: "Vidéothèque sectorielle", icon: Video, phase: 4 },
-      { label: "Vidéothèque collective", icon: Video, phase: 4 },
-      { label: "Vidéothèque des entraînements", icon: Video, phase: 4 },
-      { label: "Analyse adverse", icon: Swords, phase: 4 },
+      { label: "Vidéothèque", icon: Video, href: "/video", phase: 4, permission: "video.read" },
+      { label: "Vidéothèque individuelle", icon: Video, href: "/video/sequences?portee=individuel", phase: 4, permission: "video.read" },
+      { label: "Vidéothèque sectorielle", icon: Video, href: "/video/sequences?portee=sectoriel", phase: 4, permission: "video.read" },
+      { label: "Vidéothèque collective", icon: Video, href: "/video/sequences?portee=collectif", phase: 4, permission: "video.read" },
+      { label: "Vidéothèque des entraînements", icon: Video, href: "/video?type=entrainement", phase: 4, permission: "video.read" },
+      { label: "Analyse adverse", icon: Swords, href: "/video?type=adversaire", phase: 4, permission: "video.read" },
       { label: "Codification", icon: Clapperboard, phase: 4 },
       { label: "Playlists", icon: PlaySquare, phase: 4 },
       { label: "Comparaison vidéo", icon: MonitorPlay, phase: 4 },

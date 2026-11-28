@@ -90,6 +90,13 @@ Toutes les valeurs proviennent des données saisies. « Non évalué » signifie
 - « Imprimer le carnet » sort toutes les combinaisons en vigueur ; « Imprimer la fiche » une seule. Une combinaison qui ne sert plus s'archive (elle reste consultable via « Voir les combinaisons archivées »).
 - Réservé au staff technique : la communication, l'intendance et les joueuses n'y ont pas accès.
 
+## Vidéothèque (Phase 4, 28/11/2026)
+- **Sur YouTube** : mets en ligne la vidéo, et à l'étape « Visibilité » choisis **Non répertoriée** (jamais « Publique »). Ensuite « Partager » › « Copier le lien ».
+- Menu **Analyse vidéo › Vidéothèque**, « Ajouter une vidéo » : colle le lien, choisis le type (match, entraînement, adversaire), le match ou la séance, et la durée si tu la connais. « Ajouter à la vidéothèque ».
+- **Découper une séquence** : lance la vidéo ; au début de l'action appuie sur **I**, à la fin sur **O** (ou tape les temps, ex. 12:30 et 12:55). Donne un titre, choisis individuelle (et les joueuses), sectorielle (et le secteur) ou collective, la couleur, puis écris le fait observé et ton interprétation séparément. « Créer la séquence ».
+- Les séquences se retrouvent dans **Vidéothèque individuelle / sectorielle / collective**, filtrables par joueuse, secteur, moment et couleur. Chaque carte ne lit que son passage.
+- Ne partage jamais le lien YouTube en dehors du staff : quiconque l'a peut voir toute la vidéo.
+
 ## Plans de développement (Phase 4, 27/11/2026)
 - Menu **Développement › Plans individuels** (ou sectoriels, collectifs), puis « Nouveau plan ». Depuis le profil 360° d'une joueuse, « Créer un plan de développement » la présélectionne.
 - Dans le plan : le **point de départ** reprend les évaluations validées. Écris les constats (faits) et ton analyse séparément. Ajoute les objectifs : les boutons « + » proposent les axes de travail repérés dans les évaluations ; sinon écris l'objectif, puis le départ, la cible et l'échéance.

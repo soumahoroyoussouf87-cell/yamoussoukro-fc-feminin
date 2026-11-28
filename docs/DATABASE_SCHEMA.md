@@ -100,5 +100,12 @@ Fonctions : `app.set_updated_by()`, `app.guard_same_club()` (phase, schéma et t
 - `development_reviews` (date, faits, interprétation, décision, prochaine date) → `development_review_items` (valeur, résultat, commentaire par objectif). La réévaluation la plus récente met à jour le plan (`app.apply_development_review`) et le statut des objectifs (`app.apply_development_review_item`). RPC `add_development_review` (droits de l'appelant, tout ou rien).
 - Gardes `app.guard_development` (même club, portée figée, objectif du même plan). Notification du responsable (`app.notify_development_owner`). RLS `development.read` / `development.write`.
 
+## Vidéothèque (migration 016)
+- `videos` : titre, type (`match`, `entrainement`, `adversaire`, `autre`), `provider` = `youtube`, `external_id` (identifiant YouTube de 11 caractères, unique par club), match / séance / adversaire liés, date, `duration_s` (facultatif, 10 h max), notes. Aucun fichier stocké.
+- `video_clips` : intervalle `start_s` / `end_s` sur la vidéo (30 min max), portée `individuel` / `sectoriel` / `collectif` (secteur obligatoire si et seulement si sectoriel), moment du jeu, qualification couleur, `fact` et `interpretation` séparés.
+- `clip_players` : séquence ↔ joueuses (unique).
+- Gardes `app.guard_video` : même club partout, séquence dans la durée de la vidéo, lien figé dès qu'une séquence existe, une séquence ne change pas de vidéo. RLS `video.read` / `video.write`, journal et `updated_at`.
+- `video_access_grants` (accès d'une joueuse à un seul passage) reste prévu : il exige un hébergeur à jetons signés (Mux), incompatible avec YouTube non répertorié.
+
 ## Tables prévues (phases 3 à 6)
 Conformément au §45 du cahier des charges : planification, compétition complète (`match_squads`, `lineups` avec statut de workflow et historique, `match_events`, `delegations`…), tactique (`game_models`, `game_model_versions`…), performance (`evaluation_frameworks`, `framework_versions`, `position_criteria_weights`, `evaluation_scores`, `evaluation_evidence`, `performance_snapshots`…), vidéo (`videos`, `video_clips`, `clip_players`, `video_access_grants`…), développement, sport science, schéma `medical` séparé, `approval_workflows` / `approval_history`, `ai_reports` / `ai_report_sources`.

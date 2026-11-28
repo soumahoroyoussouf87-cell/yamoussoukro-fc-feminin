@@ -97,7 +97,7 @@ export default async function DashboardPage() {
     { label: "Composer le onze", icon: Shirt, href: can(ctx, "lineups.write") ? "/competition/onze-de-depart" : undefined, phase: 1 },
     { label: "Évaluer une joueuse", icon: Target, href: can(ctx, "evaluations.write") ? "/performance/evaluations/nouvelle" : undefined, phase: 3 },
     { label: "Évaluer le collectif", icon: Shield, href: can(ctx, "evaluations.write") ? "/performance/collective/nouvelle" : undefined, phase: 3 },
-    { label: "Importer une vidéo", icon: Video, phase: 4 },
+    { label: "Importer une vidéo", icon: Video, href: can(ctx, "video.write") ? "/video" : undefined, phase: 4 },
     { label: "Créer un objectif", icon: Goal, href: can(ctx, "development.write") ? "/developpement/nouveau" : undefined, phase: 4 },
     { label: "Générer un rapport", icon: FileBarChart, href: can(ctx, "evaluations.read") ? "/rapports/performance" : undefined, phase: 3 },
     { label: "Créer une tâche", icon: ClipboardList, href: "/taches", phase: 3 },

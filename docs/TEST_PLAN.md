@@ -53,5 +53,10 @@ Tests unitaires : `tests/unit/training-sheets.test.ts` ; sécurité base : bloc 
 - `tests/local/phase4-development.test.ts` : notification du responsable, portée et dates contrôlées, cohérence club, statut des objectifs suivant la dernière réévaluation (même saisie après coup), clôture, objectif étranger refusé, RPC tout-ou-rien, confidentialité (analyste en lecture seule, communication et joueuses sans accès).
 - `tests/e2e/recette-pdi.cjs` : 10 étapes (création depuis le profil 360°, point de départ, objectifs suggérés et libres, exercices correctifs, réévaluation, vues transversales, plans sectoriel et collectif, clôture, tableau de bord, impression, droits, mobile 390 px).
 
+## Phase 4 · livraison 2 (28/11/2026)
+- `tests/unit/youtube.test.ts` : liens YouTube reconnus (watch, youtu.be, shorts, embed, live, temps `t`), liens refusés, saisie et affichage des temps, adresse d'intégration.
+- `tests/local/phase4-video.test.ts` : ajout par l'analyste, doublon, identifiant invalide, intervalle et durée contrôlés, secteur obligatoire, joueuse d'un autre club refusée, lien figé après découpage, confidentialité (préparateur physique, communication et joueuses sans accès), suppression en cascade.
+- `tests/e2e/recette-video.cjs` : 12 étapes (ajout par lien avec durée, doublon, séquence individuelle avec 2 joueuses et fait / interprétation, séquence collective, séquence hors durée refusée, requalification, filtres joueuse et portée, fiche adversaire, onglets par type, mobile 390 px, droits de la communication, retrait avec les séquences). YouTube étant injoignable depuis l'environnement de test, les temps y sont saisis à la main.
+
 ## À ajouter dans les phases suivantes
 Calcul des indices (N/E, seuils, sources), confidentialité du onze provisoire, accès clip vs vidéo source, confidentialité médicale, exports PDF/PNG, restauration de sauvegarde.
