@@ -2728,6 +2728,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"wellness_records": {
+                  Row: {
+                    "club_id": string,"created_at": string,"fatigue": number | null,"id": string,"mood": number | null,"note": string | null,"player_id": string,"recorded_by": string | null,"recorded_on": string,"sleep_hours": number | null,"sleep_quality": number | null,"soreness": number | null,"stress": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id": string,"created_at"?: string,"fatigue"?: number | null,"id"?: string,"mood"?: number | null,"note"?: string | null,"player_id": string,"recorded_by"?: string | null,"recorded_on": string,"sleep_hours"?: number | null,"sleep_quality"?: number | null,"soreness"?: number | null,"stress"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "club_id"?: string,"created_at"?: string,"fatigue"?: number | null,"id"?: string,"mood"?: number | null,"note"?: string | null,"player_id"?: string,"recorded_by"?: string | null,"recorded_on"?: string,"sleep_hours"?: number | null,"sleep_quality"?: number | null,"soreness"?: number | null,"stress"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "wellness_records_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "wellness_records_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_current_availability"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "wellness_records_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -2759,6 +2791,21 @@ isOneToOne: false
                            },
 "clone_game_model_version":
 { Args: { "p_label": string,"p_version": string }; Returns: string
+                           },
+"medical_add_step":
+{ Args: { "p_injury": string,"p_note": string,"p_phase": string,"p_step_on": string }; Returns: string
+                           },
+"medical_delete_injury":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"medical_delete_step":
+{ Args: { "p_step": string }; Returns: undefined
+                           },
+"medical_injuries":
+{ Args: { "p_club": string,"p_player"?: string }; Returns: Json
+                           },
+"medical_save_injury":
+{ Args: { "p_body_zone": string,"p_care_notes": string,"p_club": string,"p_context": string,"p_expected_return_on": string,"p_id": string,"p_mechanism": string,"p_occurred_on": string,"p_player": string,"p_side": string }; Returns: string
                            },
 "my_memberships":
 { Args: Record<PropertyKey, never>; Returns: {

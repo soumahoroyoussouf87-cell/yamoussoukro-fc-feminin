@@ -118,6 +118,14 @@ Toutes les valeurs proviennent des données saisies. « Non évalué » signifie
 - Menu **Sport science › Données GPS › Importer un fichier** : choisis le fichier. Les colonnes et les joueuses sont reconnues automatiquement ; corrige si besoin (une joueuse non reconnue reste « Ne pas importer »).
 - Vérifie le tableau final : les lignes en orange sont écartées avec la raison. Clique sur « Importer ». Les valeurs sont celles du fichier, sans correction.
 
+## Suivi médical (Phase 5, 28/11/2026) — staff médical uniquement
+- Menu **Sport science › Suivi médical**. « Déclarer une blessure » : joueuse, date, zone, côté, contexte, retour prévu. N'écris pas de diagnostic.
+- Sur la fiche de la blessure, ajoute les étapes du retour au jeu. Le reste du staff voit seulement : indisponible, puis restreinte (reprise partielle), puis disponible (reprise complète).
+
+## Récupération (Phase 5, 28/11/2026)
+- Menu **Sport science › Récupération** : choisis le jour, puis note pour chaque joueuse ce qu'elle a répondu (tout est facultatif). L'enregistrement est automatique.
+- Les valeurs en orange (peu de sommeil, fatigue ou courbatures fortes…) sont des repères pour en parler avec la joueuse, pas un diagnostic.
+
 ## Montage MP4 d'une séance vidéo (28/11/2026)
 - Ouvre la playlist, puis « Exporter le montage en MP4 ». Sur un **ordinateur** (Chrome ou Edge), choisis pour chaque vidéo le **fichier d'origine** (celui que tu as mis sur YouTube, sans l'avoir recoupé).
 - Coche ce que tu veux : carton d'ouverture, carton avant chaque séquence, arrêts sur image avec tes dessins. Pour une séance avec les joueuses, laisse décoché « fait et interprétation ».
