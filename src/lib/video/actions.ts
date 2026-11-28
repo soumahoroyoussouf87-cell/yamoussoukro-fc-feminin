@@ -6,14 +6,12 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { dbError as baseError } from "@/lib/phase2/forms";
+import { videoDbError } from "@/lib/video/errors";
 import { parseTime, parseYouTube } from "@/lib/video/youtube";
 import { CLIP_SCOPES, QUALIFICATIONS, VIDEO_KINDS } from "@/components/video/labels";
 
 type R = { ok?: boolean; error?: string };
-const dbError = (e: { message?: string; code?: string } | null, fallback: string) =>
-  e?.code === "23505" ? "Cette vidéo est déjà dans la vidéothèque."
-    : e?.code === "23514" && e.message && !/violates|viole/.test(e.message) ? e.message : baseError(e, fallback);
+const dbError = (e: { message?: string; code?: string } | null, fallback: string) => videoDbError(e, fallback);
 const uuid = z.uuid();
 const nullable = (v: unknown) => (v === "" || v == null ? null : v);
 const optText = (max: number) => z.preprocess((v) => v ?? "", z.string().trim().max(max, `${max} caractères maximum`).transform((v) => (v === "" ? null : v)).nullable());

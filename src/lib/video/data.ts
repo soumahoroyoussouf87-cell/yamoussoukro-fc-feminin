@@ -1,7 +1,8 @@
 import "server-only";
 import type { AccessContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import type { ClipScope, Qualification, VideoKind } from "@/components/video/labels";
+import type { ClipScope, PlaylistPurpose, Qualification, VideoKind } from "@/components/video/labels";
+import type { Shape } from "@/lib/video/drawing";
 
 export type VideoRow = {
   id: string; title: string; kind: VideoKind; external_id: string; recorded_on: string | null; duration_s: number | null; notes: string | null;
@@ -86,4 +87,76 @@ export async function listClips(ctx: AccessContext, f: { scope?: ClipScope; play
   if (f.playerId) q = q.eq("filter.player_id", f.playerId);
   const { data } = await q.order("created_at", { ascending: false }).limit(200);
   return ((data ?? []) as unknown as RawClip[]).map(toClip);
+}
+
+// ----------------------------------------------------------------- Codification
+export type CodeButton = {
+  id: string; label: string; hotkey: string | null; qualification: Qualification; moment: string | null; sector_code: string | null;
+  pre_s: number; post_s: number; sort_order: number;
+};
+export async function listCodeButtons(ctx: AccessContext): Promise<CodeButton[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("video_code_buttons").select("id, label, hotkey, qualification, moment, sector_code, pre_s, post_s, sort_order")
+    .eq("club_id", ctx.clubId).order("sort_order").order("label");
+  return (data ?? []).map((b) => ({ ...b, qualification: b.qualification as Qualification }));
+}
+
+// ----------------------------------------------------------------- Séquence seule
+export type Annotation = { id: string; at_s: number; caption: string | null; drawing: Shape[] };
+export async function getClip(ctx: AccessContext, id: string): Promise<(Clip & { annotations: Annotation[] }) | null> {
+  if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("video_clips").select(`${CLIP_COLS}, videos!inner(id, title, external_id, kind, recorded_on)`).eq("id", id).eq("club_id", ctx.clubId).maybeSingle();
+  if (!data) return null;
+  const { data: ann } = await supabase.from("clip_annotations").select("id, at_s, caption, drawing").eq("clip_id", id).order("at_s").order("created_at");
+  return {
+    ...toClip(data as unknown as RawClip),
+    annotations: (ann ?? []).map((a) => ({ id: a.id, at_s: Number(a.at_s), caption: a.caption, drawing: (a.drawing ?? []) as unknown as Shape[] })),
+  };
+}
+
+/** Séquences proposées au choix (comparaison) : les plus récentes. */
+export async function listClipOptions(ctx: AccessContext) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("video_clips").select("id, title, start_s, qualification, videos!inner(title)").eq("club_id", ctx.clubId)
+    .order("created_at", { ascending: false }).limit(400);
+  return (data ?? []).map((c) => ({ id: c.id, title: c.title, start_s: Number(c.start_s), video: (c.videos as unknown as { title: string }).title }));
+}
+
+// ----------------------------------------------------------------- Playlists
+export type PlaylistRow = {
+  id: string; title: string; purpose: PlaylistPurpose; description: string | null; player: { id: string; name: string } | null; items: number; updated_at: string;
+};
+type RawPlaylist = {
+  id: string; title: string; purpose: string; description: string | null; updated_at: string; player_id: string | null;
+  players: { first_name: string; last_name: string } | null; playlist_items: { count: number }[];
+};
+const PL_COLS = "id, title, purpose, description, updated_at, player_id, players(first_name, last_name), playlist_items(count)";
+const toPlaylist = (p: RawPlaylist): PlaylistRow => ({
+  id: p.id, title: p.title, purpose: p.purpose as PlaylistPurpose, description: p.description, updated_at: p.updated_at,
+  player: p.player_id && p.players ? { id: p.player_id, name: `${p.players.first_name} ${p.players.last_name}` } : null,
+  items: p.playlist_items?.[0]?.count ?? 0,
+});
+
+export async function listPlaylists(ctx: AccessContext, opts: { purpose?: PlaylistPurpose } = {}): Promise<PlaylistRow[]> {
+  const supabase = await createClient();
+  let q = supabase.from("video_playlists").select(PL_COLS).eq("club_id", ctx.clubId);
+  if (opts.purpose) q = q.eq("purpose", opts.purpose);
+  const { data } = await q.order("updated_at", { ascending: false }).limit(200);
+  return ((data ?? []) as unknown as RawPlaylist[]).map(toPlaylist);
+}
+
+export type PlaylistItem = { id: string; sort_order: number; note: string | null; clip: Clip };
+export async function getPlaylist(ctx: AccessContext, id: string): Promise<(PlaylistRow & { list: PlaylistItem[] }) | null> {
+  if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+  const supabase = await createClient();
+  const { data: p } = await supabase.from("video_playlists").select(PL_COLS).eq("id", id).eq("club_id", ctx.clubId).maybeSingle();
+  if (!p) return null;
+  const { data: items } = await supabase.from("playlist_items")
+    .select(`id, sort_order, note, video_clips!inner(${CLIP_COLS}, videos!inner(id, title, external_id, kind, recorded_on))`)
+    .eq("playlist_id", id).order("sort_order").order("created_at");
+  return {
+    ...toPlaylist(p as unknown as RawPlaylist),
+    list: (items ?? []).map((i) => ({ id: i.id, sort_order: i.sort_order, note: i.note, clip: toClip(i.video_clips as unknown as RawClip) })),
+  };
 }

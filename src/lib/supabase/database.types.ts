@@ -139,6 +139,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"clip_annotations": {
+                  Row: {
+                    "at_s": number,"caption": string | null,"clip_id": string,"club_id": string,"created_at": string,"created_by": string | null,"drawing": NonNullable<Json>,"id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at_s": number,"caption"?: string | null,"clip_id": string,"club_id": string,"created_at"?: string,"created_by"?: string | null,"drawing"?: NonNullable<Json>,"id"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "at_s"?: number,"caption"?: string | null,"clip_id"?: string,"club_id"?: string,"created_at"?: string,"created_by"?: string | null,"drawing"?: NonNullable<Json>,"id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clip_annotations_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: false
+      referencedRelation: "video_clips"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "clip_annotations_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"clip_players": {
                   Row: {
                     "clip_id": string,"club_id": string,"created_at": string,"id": string,"player_id": string,"updated_at": string
@@ -1653,6 +1679,38 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"playlist_items": {
+                  Row: {
+                    "clip_id": string,"club_id": string,"created_at": string,"id": string,"note": string | null,"playlist_id": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clip_id": string,"club_id": string,"created_at"?: string,"id"?: string,"note"?: string | null,"playlist_id": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "clip_id"?: string,"club_id"?: string,"created_at"?: string,"id"?: string,"note"?: string | null,"playlist_id"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "playlist_items_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: false
+      referencedRelation: "video_clips"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "playlist_items_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "playlist_items_playlist_id_fkey"
+      columns: ["playlist_id"]
+isOneToOne: false
+      referencedRelation: "video_playlists"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"position_criteria_weights": {
                   Row: {
                     "club_id": string,"created_at": string,"criterion_id": string,"framework_key": string,"id": string,"updated_at": string,"version_id": string,"weight": number
@@ -2374,6 +2432,58 @@ isOneToOne: false
       columns: ["video_id"]
 isOneToOne: false
       referencedRelation: "videos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"video_code_buttons": {
+                  Row: {
+                    "club_id": string,"created_at": string,"created_by": string | null,"hotkey": string | null,"id": string,"label": string,"moment": string | null,"post_s": number,"pre_s": number,"qualification": string,"sector_code": string | null,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id": string,"created_at"?: string,"created_by"?: string | null,"hotkey"?: string | null,"id"?: string,"label": string,"moment"?: string | null,"post_s"?: number,"pre_s"?: number,"qualification"?: string,"sector_code"?: string | null,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "club_id"?: string,"created_at"?: string,"created_by"?: string | null,"hotkey"?: string | null,"id"?: string,"label"?: string,"moment"?: string | null,"post_s"?: number,"pre_s"?: number,"qualification"?: string,"sector_code"?: string | null,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "video_code_buttons_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"video_playlists": {
+                  Row: {
+                    "club_id": string,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"player_id": string | null,"purpose": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id": string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"player_id"?: string | null,"purpose"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "club_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"player_id"?: string | null,"purpose"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "video_playlists_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "video_playlists_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_current_availability"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "video_playlists_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
       referencedColumns: ["id"]
     }
                   ]

@@ -1,15 +1,13 @@
 import Link from "next/link";
 import { Clapperboard } from "lucide-react";
-import { requirePermission } from "@/lib/auth";
-import { listClips } from "@/lib/video/data";
-import { formatTime } from "@/lib/video/youtube";
+import { can, requirePermission } from "@/lib/auth";
+import { listClips, listPlaylists } from "@/lib/video/data";
 import { listPlayerOptions } from "@/lib/phase2/data";
-import { MOMENTS, SECTORS, SECTOR_LABELS, MOMENT_LABELS } from "@/lib/performance/collective";
+import { MOMENTS, SECTORS } from "@/lib/performance/collective";
 import { PageHeader } from "@/components/ui/page-header";
-import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ClipEmbed } from "@/components/video/youtube-player";
-import { CLIP_SCOPES, CLIP_SCOPE_LABELS, QUALIFICATIONS, QUALIFICATION_META, VIDEO_KIND_LABELS, type ClipScope, type Qualification } from "@/components/video/labels";
+import { ClipCard } from "@/components/video/clip-card";
+import { CLIP_SCOPES, CLIP_SCOPE_LABELS, QUALIFICATIONS, QUALIFICATION_META, type ClipScope, type Qualification } from "@/components/video/labels";
 
 export const metadata = { title: "Séquences vidéo" };
 const TITLES: Record<ClipScope, string> = { individuel: "Vidéothèque individuelle", sectoriel: "Vidéothèque sectorielle", collectif: "Vidéothèque collective" };
@@ -23,7 +21,9 @@ export default async function ClipsPage({ searchParams }: PageProps<"/video/sequ
   const moment = MOMENTS.find((m) => m.code === sp.moment)?.code;
   const sector = SECTORS.find((s) => s.code === sp.secteur)?.code;
   const playerId = str(sp.joueuse) && /^[0-9a-f-]{36}$/.test(String(sp.joueuse)) ? String(sp.joueuse) : undefined;
-  const [clips, players] = await Promise.all([listClips(ctx, { scope, qualification, moment, sector, playerId }), listPlayerOptions(ctx)]);
+  const editable = can(ctx, "video.write");
+  const [clips, players, pls] = await Promise.all([listClips(ctx, { scope, qualification, moment, sector, playerId }), listPlayerOptions(ctx), editable ? listPlaylists(ctx) : Promise.resolve([])]);
+  const playlists = editable ? pls.map((p) => ({ value: p.id, label: p.title })) : undefined;
   return (
     <div className="flex flex-col gap-4">
       <PageHeader eyebrow="Analyse vidéo" title={scope ? TITLES[scope] : "Toutes les séquences"}
@@ -67,24 +67,7 @@ export default async function ClipsPage({ searchParams }: PageProps<"/video/sequ
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {clips.map((c) => (
-            <Card key={c.id} className="min-w-0 overflow-hidden" aria-label={`Séquence ${c.title}`}>
-              <ClipEmbed videoId={c.video!.external_id} start={c.start_s} end={c.end_s} title={c.title} />
-              <div className="flex flex-col gap-1 p-3">
-                <p className="flex items-center gap-2 font-semibold leading-tight">
-                  <span className="size-3 shrink-0 rounded-full" style={{ background: QUALIFICATION_META[c.qualification].color }} aria-label={QUALIFICATION_META[c.qualification].label} />
-                  {c.title}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {QUALIFICATION_META[c.qualification].label} · {CLIP_SCOPE_LABELS[c.scope]}{c.sector_code ? ` · ${SECTOR_LABELS[c.sector_code]}` : ""}{c.moment ? ` · ${MOMENT_LABELS[c.moment as keyof typeof MOMENT_LABELS]}` : ""}
-                </p>
-                {c.players.length ? <p className="text-xs">{c.players.map((p) => p.name).join(", ")}</p> : null}
-                {c.fact ? <p className="text-xs"><strong>Fait :</strong> {c.fact}</p> : null}
-                {c.interpretation ? <p className="text-xs"><strong>Lecture :</strong> {c.interpretation}</p> : null}
-                <Link href={`/video/${c.video!.id}`} className="text-xs text-primary hover:underline">
-                  {VIDEO_KIND_LABELS[c.video!.kind]} : {c.video!.title} · {formatTime(c.start_s)} → {formatTime(c.end_s)}
-                </Link>
-              </div>
-            </Card>
+            <ClipCard key={c.id} c={c} playlists={playlists} />
           ))}
         </div>
       )}

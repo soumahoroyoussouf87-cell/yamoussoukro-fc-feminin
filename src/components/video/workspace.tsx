@@ -1,16 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Clock, Play, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { createClip, createVideo, deleteClip, deleteVideo, updateClip, type VideoFormState } from "@/lib/video/actions";
-import type { Clip, VideoRow } from "@/lib/video/data";
+import type { Clip, CodeButton, VideoRow } from "@/lib/video/data";
 import { formatTime, parseTime, parseYouTube } from "@/lib/video/youtube";
 import { cn } from "@/lib/utils";
 import { CLIP_SCOPES, CLIP_SCOPE_LABELS, QUALIFICATIONS, QUALIFICATION_META, VIDEO_KINDS, VIDEO_KIND_LABELS, type ClipScope, type Qualification, type VideoKind } from "./labels";
 import { YouTubePlayer, type PlayerHandle } from "./youtube-player";
+import { CodingPanel } from "./coding";
+import { AddToPlaylist } from "./playlists";
 
 type Opt = { value: string; label: string };
 
@@ -75,8 +78,8 @@ export function AddVideoForm({ matches, sessions, opponents, defaultKind }: {
 }
 
 // ----------------------------------------------------------------- Poste de découpage
-export function VideoWorkspace({ video, clips, players, sectors, moments, editable }: {
-  video: VideoRow; clips: Clip[]; players: Opt[]; sectors: Opt[]; moments: Opt[]; editable: boolean;
+export function VideoWorkspace({ video, clips, players, sectors, moments, editable, buttons = [], playlists = [] }: {
+  video: VideoRow; clips: Clip[]; players: Opt[]; sectors: Opt[]; moments: Opt[]; editable: boolean; buttons?: CodeButton[]; playlists?: Opt[];
 }) {
   const player = useRef<PlayerHandle>(null);
   const [apiOk, setApiOk] = useState<boolean | null>(null);
@@ -144,6 +147,8 @@ export function VideoWorkspace({ video, clips, players, sectors, moments, editab
           </div>
         ) : null}
 
+        {editable ? <CodingPanel videoId={video.id} buttons={buttons} players={players} apiOk={apiOk} currentTime={() => player.current?.currentTime() ?? null} /> : null}
+
         <section aria-label="Séquences" className="rounded-xl border bg-card p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-lg font-bold uppercase">Séquences ({clips.length})</h2>
@@ -154,7 +159,7 @@ export function VideoWorkspace({ video, clips, players, sectors, moments, editab
           </div>
           {!shown.length ? <p className="text-sm text-muted-foreground">{clips.length ? "Aucune séquence avec cette qualification." : "Aucune séquence. Marque un début et une fin pour découper."}</p> : (
             <ul className="divide-y">
-              {shown.map((c) => <ClipRow key={c.id} c={c} editable={editable} onPlay={() => player.current?.playRange(c.start_s, c.end_s)} />)}
+              {shown.map((c) => <ClipRow key={c.id} c={c} editable={editable} playlists={playlists} onPlay={() => player.current?.playRange(c.start_s, c.end_s)} />)}
             </ul>
           )}
         </section>
@@ -247,14 +252,14 @@ export function VideoWorkspace({ video, clips, players, sectors, moments, editab
   );
 }
 
-function ClipRow({ c, editable, onPlay }: { c: Clip; editable: boolean; onPlay: () => void }) {
+function ClipRow({ c, editable, playlists, onPlay }: { c: Clip; editable: boolean; playlists: Opt[]; onPlay: () => void }) {
   const [pending, start] = useTransition();
   const [err, setErr] = useState<string | null>(null);
   return (
     <li className="flex flex-wrap items-start gap-2 py-2">
       <span className="mt-1 size-3 shrink-0 rounded-full" style={{ background: QUALIFICATION_META[c.qualification].color }} title={QUALIFICATION_META[c.qualification].label} />
       <div className="min-w-0 flex-1 basis-56">
-        <p className="font-medium leading-tight">{c.title}</p>
+        <Link href={`/video/sequences/${c.id}`} className="font-medium leading-tight hover:underline">{c.title}</Link>
         <p className="text-xs text-muted-foreground">
           {formatTime(c.start_s)} → {formatTime(c.end_s)} · {CLIP_SCOPE_LABELS[c.scope]}{c.players.length ? ` · ${c.players.map((p) => p.name).join(", ")}` : ""}
         </p>
@@ -262,7 +267,7 @@ function ClipRow({ c, editable, onPlay }: { c: Clip; editable: boolean; onPlay: 
         {c.interpretation ? <p className="text-xs"><strong>Lecture :</strong> {c.interpretation}</p> : null}
         {err ? <p role="alert" className="text-xs text-danger">{err}</p> : null}
       </div>
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
         <Button type="button" size="sm" variant="outline" onClick={onPlay} aria-label={`Lire ${c.title}`}><Play />Lire</Button>
         {editable ? (
           <>
@@ -271,6 +276,7 @@ function ClipRow({ c, editable, onPlay }: { c: Clip; editable: boolean; onPlay: 
               {QUALIFICATIONS.map((q) => <option key={q} value={q}>{QUALIFICATION_META[q].label}</option>)}
             </Select>
             <ConfirmButton label={<Trash2 />} confirmLabel="Supprimer" onConfirm={() => deleteClip(c.id)} />
+            <AddToPlaylist clipId={c.id} playlists={playlists} compact />
           </>
         ) : null}
       </div>

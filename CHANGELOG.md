@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## [0.11.0] — 2026-11-28 — Phase 4 · livraison 3 : codification, playlists, annotations, comparaison
+
+### Ajouté
+- Codification (migration 017) : boutons propres au club (action, touche du clavier, qualification, moment du jeu, secteur, secondes avant / après). Sur le poste vidéo, un clic ou une touche crée la séquence autour du temps du lecteur, collective ou liée à une joueuse choisie. Jeu de départ de 9 actions courantes proposé (modifiable). I et O restent réservées au début / fin manuels.
+- Playlists : séquences choisies dans un ordre de passage, message par séquence, usage (séance vidéo, individuelle, sectorielle, collective, analyse adverse), lecture enchaînée. Ajout depuis le poste vidéo, la vidéothèque ou la fiche d'une séquence. Supprimer une playlist ne supprime aucune séquence.
+- Annotations : sur la fiche d'une séquence, dessin sur l'image en pause (flèche, trait, cercle, crayon, 5 couleurs) et texte, à un instant de la séquence ; la lecture s'arrête sur chaque annotation. La base refuse une annotation hors de la séquence et un raccourcissement qui la laisserait dehors.
+- Comparaison vidéo : deux séquences côte à côte, lancées ensemble.
+- Bibliothèque tactique : séquences « référence » et « objectif » rangées par moment du jeu.
+- Menus Codification, Playlists, Comparaison vidéo, Bibliothèque tactique et Séances vidéo actifs (staff vidéo uniquement).
+
 ## [0.10.0] — 2026-11-28 — Phase 4 · livraison 2 : vidéothèque
 
 ### Ajouté

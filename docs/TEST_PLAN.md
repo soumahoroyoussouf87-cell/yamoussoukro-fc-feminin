@@ -58,5 +58,9 @@ Tests unitaires : `tests/unit/training-sheets.test.ts` ; sécurité base : bloc 
 - `tests/local/phase4-video.test.ts` : ajout par l'analyste, doublon, identifiant invalide, intervalle et durée contrôlés, secteur obligatoire, joueuse d'un autre club refusée, lien figé après découpage, confidentialité (préparateur physique, communication et joueuses sans accès), suppression en cascade.
 - `tests/e2e/recette-video.cjs` : 12 étapes (ajout par lien avec durée, doublon, séquence individuelle avec 2 joueuses et fait / interprétation, séquence collective, séquence hors durée refusée, requalification, filtres joueuse et portée, fiche adversaire, onglets par type, mobile 390 px, droits de la communication, retrait avec les séquences). YouTube étant injoignable depuis l'environnement de test, les temps y sont saisis à la main.
 
+## Phase 4 · livraison 3 (28/11/2026)
+- `tests/local/phase4-video-coding.test.ts` : touche unique et I / O réservées, marges bornées, playlist (doublon, séquence et joueuse d'un autre club refusées, retrait automatique d'une séquence supprimée), annotation (dessin validé, instant dans la séquence, raccourcissement bloqué), confidentialité (communication et joueuses sans accès).
+- `tests/e2e/recette-video-l3.cjs` : 11 étapes (jeu de départ et bouton personnel, codage au clic avec joueuse et à la touche, playlist créée depuis une séquence, ordre et message, annotation flèche + cercle, comparaison, bibliothèque tactique, mobile 390 px sur 4 écrans, droits de la communication, suppression de playlist sans perte de séquence).
+
 ## À ajouter dans les phases suivantes
 Calcul des indices (N/E, seuils, sources), confidentialité du onze provisoire, accès clip vs vidéo source, confidentialité médicale, exports PDF/PNG, restauration de sauvegarde.

@@ -59,7 +59,7 @@ export const NAVIGATION: NavSection[] = [
       { label: "Modèles de séance", icon: LayoutTemplate, href: "/entrainement/modeles", phase: 2, permission: "planning.read" },
       { label: "Présences", icon: ListChecks, href: "/entrainement/presences", phase: 2, permission: "planning.read" },
       { label: "Évaluation des séances", icon: ClipboardCheck, href: "/entrainement/evaluations", phase: 2, permission: "planning.read" },
-      { label: "Séances vidéo", icon: MonitorPlay, phase: 4 },
+      { label: "Séances vidéo", icon: MonitorPlay, href: "/video/playlists?usage=seance_video", phase: 4, permission: "video.read" },
     ],
   },
   {
@@ -107,10 +107,10 @@ export const NAVIGATION: NavSection[] = [
       { label: "Vidéothèque collective", icon: Video, href: "/video/sequences?portee=collectif", phase: 4, permission: "video.read" },
       { label: "Vidéothèque des entraînements", icon: Video, href: "/video?type=entrainement", phase: 4, permission: "video.read" },
       { label: "Analyse adverse", icon: Swords, href: "/video?type=adversaire", phase: 4, permission: "video.read" },
-      { label: "Codification", icon: Clapperboard, phase: 4 },
-      { label: "Playlists", icon: PlaySquare, phase: 4 },
-      { label: "Comparaison vidéo", icon: MonitorPlay, phase: 4 },
-      { label: "Bibliothèque tactique", icon: BookOpen, phase: 4 },
+      { label: "Codification", icon: Clapperboard, href: "/video/codification", phase: 4, permission: "video.read" },
+      { label: "Playlists", icon: PlaySquare, href: "/video/playlists", phase: 4, permission: "video.read" },
+      { label: "Comparaison vidéo", icon: MonitorPlay, href: "/video/comparaison", phase: 4, permission: "video.read" },
+      { label: "Bibliothèque tactique", icon: BookOpen, href: "/video/bibliotheque", phase: 4, permission: "video.read" },
     ],
   },
   {

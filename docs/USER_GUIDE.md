@@ -97,6 +97,13 @@ Toutes les valeurs proviennent des données saisies. « Non évalué » signifie
 - Les séquences se retrouvent dans **Vidéothèque individuelle / sectorielle / collective**, filtrables par joueuse, secteur, moment et couleur. Chaque carte ne lit que son passage.
 - Ne partage jamais le lien YouTube en dehors du staff : quiconque l'a peut voir toute la vidéo.
 
+## Codification, playlists, annotations (Phase 4, 28/11/2026)
+- **Analyse vidéo › Codification** : « Installer le jeu de départ » (9 actions : récupération haute R, perte de balle P, occasion créée C…), puis ajoute ou modifie tes boutons (touche, couleur, secondes avant et après).
+- **Coder un match** : ouvre la vidéo, lance la lecture ; à chaque action, appuie sur la touche du bouton (ou clique dessus). La séquence est créée toute seule. Choisis une joueuse dans « Joueuse » avant de coder pour la lui rattacher.
+- **Playlists** (ou **Séances vidéo**) : sur une séquence, « + Playlist… » › « Nouvelle playlist… ». Range les séquences avec les flèches et écris le message à faire passer. « Lancer la playlist » enchaîne les séquences.
+- **Annoter** : clique sur le titre d'une séquence, mets en pause sur la bonne image, « Annoter cette image », dessine (flèche, cercle…), écris un texte, « Enregistrer ». À la lecture, la vidéo s'arrête sur l'annotation.
+- **Comparaison vidéo** : choisis une séquence à gauche et une à droite, puis « Lancer les deux ». **Bibliothèque tactique** : toutes les séquences « Référence » et « Objectif », par moment du jeu.
+
 ## Plans de développement (Phase 4, 27/11/2026)
 - Menu **Développement › Plans individuels** (ou sectoriels, collectifs), puis « Nouveau plan ». Depuis le profil 360° d'une joueuse, « Créer un plan de développement » la présélectionne.
 - Dans le plan : le **point de départ** reprend les évaluations validées. Écris les constats (faits) et ton analyse séparément. Ajoute les objectifs : les boutons « + » proposent les axes de travail repérés dans les évaluations ; sinon écris l'objectif, puis le départ, la cible et l'échéance.

@@ -107,5 +107,11 @@ Fonctions : `app.set_updated_by()`, `app.guard_same_club()` (phase, schéma et t
 - Gardes `app.guard_video` : même club partout, séquence dans la durée de la vidéo, lien figé dès qu'une séquence existe, une séquence ne change pas de vidéo. RLS `video.read` / `video.write`, journal et `updated_at`.
 - `video_access_grants` (accès d'une joueuse à un seul passage) reste prévu : il exige un hébergeur à jetons signés (Mux), incompatible avec YouTube non répertorié.
 
+## Codification, playlists, annotations (migration 017)
+- `video_code_buttons` : action (unique par club), touche (une lettre ou un chiffre, unique par club, sauf i / o), qualification, moment, secteur, `pre_s` (0-60) / `post_s` (1-120), ordre.
+- `video_playlists` (titre, usage, joueuse facultative, message) → `playlist_items` (séquence, ordre, message ; unique par playlist). Supprimer une séquence la retire des playlists.
+- `clip_annotations` : instant `at_s` dans la séquence, texte (300), `drawing` (formes en coordonnées 0-1 : flèche, trait, cercle, crayon ; 60 formes, 50 Ko). `app.guard_clip_annotations_range` empêche de raccourcir une séquence sous une annotation.
+- Gardes `app.guard_video_coding` (même club partout, élément et annotation figés sur leur parent). RLS `video.read` / `video.write`, journal et `updated_at`.
+
 ## Tables prévues (phases 3 à 6)
 Conformément au §45 du cahier des charges : planification, compétition complète (`match_squads`, `lineups` avec statut de workflow et historique, `match_events`, `delegations`…), tactique (`game_models`, `game_model_versions`…), performance (`evaluation_frameworks`, `framework_versions`, `position_criteria_weights`, `evaluation_scores`, `evaluation_evidence`, `performance_snapshots`…), vidéo (`videos`, `video_clips`, `clip_players`, `video_access_grants`…), développement, sport science, schéma `medical` séparé, `approval_workflows` / `approval_history`, `ai_reports` / `ai_report_sources`.
