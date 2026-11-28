@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## [0.12.0] — 2026-11-28 — Montage MP4 des playlists
+
+### Ajouté
+- « Exporter le montage en MP4 » sur une playlist : à partir du fichier d'origine de chaque vidéo choisi sur l'ordinateur, le navigateur fabrique un MP4 (H.264 720p ou 480p + son AAC) : carton d'ouverture au logo du club, carton avant chaque séquence (titre, joueuses, message), séquences dans l'ordre de la playlist, arrêts sur image avec les annotations dessinées. Fait et interprétation en option (pour le staff). Aucun fichier n'est envoyé ; rien n'est téléchargé depuis YouTube.
+- Moteur ffmpeg.wasm servi par le site (`public/ffmpeg`, copié de `node_modules` à chaque construction) ; les fichiers d'origine sont lus sans être chargés en mémoire (WORKERFS).
+
 ## [0.11.0] — 2026-11-28 — Phase 4 · livraison 3 : codification, playlists, annotations, comparaison
 
 ### Ajouté

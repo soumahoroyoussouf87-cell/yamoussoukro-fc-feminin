@@ -146,7 +146,7 @@ export async function listPlaylists(ctx: AccessContext, opts: { purpose?: Playli
   return ((data ?? []) as unknown as RawPlaylist[]).map(toPlaylist);
 }
 
-export type PlaylistItem = { id: string; sort_order: number; note: string | null; clip: Clip };
+export type PlaylistItem = { id: string; sort_order: number; note: string | null; clip: Clip; annotations: Omit<Annotation, "id">[] };
 export async function getPlaylist(ctx: AccessContext, id: string): Promise<(PlaylistRow & { list: PlaylistItem[] }) | null> {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null;
   const supabase = await createClient();
@@ -155,8 +155,15 @@ export async function getPlaylist(ctx: AccessContext, id: string): Promise<(Play
   const { data: items } = await supabase.from("playlist_items")
     .select(`id, sort_order, note, video_clips!inner(${CLIP_COLS}, videos!inner(id, title, external_id, kind, recorded_on))`)
     .eq("playlist_id", id).order("sort_order").order("created_at");
+  const clips = (items ?? []).map((i) => toClip(i.video_clips as unknown as RawClip));
+  const { data: ann } = clips.length
+    ? await supabase.from("clip_annotations").select("clip_id, at_s, caption, drawing").in("clip_id", clips.map((c) => c.id)).order("at_s")
+    : { data: [] as { clip_id: string; at_s: number; caption: string | null; drawing: unknown }[] };
   return {
     ...toPlaylist(p as unknown as RawPlaylist),
-    list: (items ?? []).map((i) => ({ id: i.id, sort_order: i.sort_order, note: i.note, clip: toClip(i.video_clips as unknown as RawClip) })),
+    list: (items ?? []).map((i, k) => ({
+      id: i.id, sort_order: i.sort_order, note: i.note, clip: clips[k],
+      annotations: (ann ?? []).filter((a) => a.clip_id === clips[k].id).map((a) => ({ at_s: Number(a.at_s), caption: a.caption, drawing: (a.drawing ?? []) as unknown as Shape[] })),
+    })),
   };
 }

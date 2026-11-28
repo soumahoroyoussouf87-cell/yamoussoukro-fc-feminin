@@ -4,6 +4,7 @@ import { can, requirePermission } from "@/lib/auth";
 import { getPlaylist } from "@/lib/video/data";
 import { PageHeader } from "@/components/ui/page-header";
 import { PlaylistView } from "@/components/video/playlists";
+import { MontageExport } from "@/components/video/montage-export";
 import { PLAYLIST_PURPOSE_LABELS } from "@/components/video/labels";
 
 export const metadata = { title: "Playlist vidéo" };
@@ -20,6 +21,7 @@ export default async function PlaylistPage({ params }: PageProps<"/video/playlis
       <PageHeader eyebrow={`Playlist · ${PLAYLIST_PURPOSE_LABELS[playlist.purpose]}${playlist.player ? ` · ${playlist.player.name}` : ""}`} title={playlist.title}
         description={playlist.description ?? undefined} />
       <PlaylistView playlist={playlist} items={list} editable={can(ctx, "video.write")} />
+      <MontageExport title={playlist.title} description={playlist.description} items={list} />
     </div>
   );
 }

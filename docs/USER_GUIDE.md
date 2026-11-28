@@ -104,6 +104,11 @@ Toutes les valeurs proviennent des données saisies. « Non évalué » signifie
 - **Annoter** : clique sur le titre d'une séquence, mets en pause sur la bonne image, « Annoter cette image », dessine (flèche, cercle…), écris un texte, « Enregistrer ». À la lecture, la vidéo s'arrête sur l'annotation.
 - **Comparaison vidéo** : choisis une séquence à gauche et une à droite, puis « Lancer les deux ». **Bibliothèque tactique** : toutes les séquences « Référence » et « Objectif », par moment du jeu.
 
+## Montage MP4 d'une séance vidéo (28/11/2026)
+- Ouvre la playlist, puis « Exporter le montage en MP4 ». Sur un **ordinateur** (Chrome ou Edge), choisis pour chaque vidéo le **fichier d'origine** (celui que tu as mis sur YouTube, sans l'avoir recoupé).
+- Coche ce que tu veux : carton d'ouverture, carton avant chaque séquence, arrêts sur image avec tes dessins. Pour une séance avec les joueuses, laisse décoché « fait et interprétation ».
+- « Fabriquer le MP4 », patiente (1 à 3 minutes par minute de montage), puis « Télécharger le MP4 ». Le fichier se lit partout (téléphone, vidéoprojecteur, WhatsApp).
+
 ## Plans de développement (Phase 4, 27/11/2026)
 - Menu **Développement › Plans individuels** (ou sectoriels, collectifs), puis « Nouveau plan ». Depuis le profil 360° d'une joueuse, « Créer un plan de développement » la présélectionne.
 - Dans le plan : le **point de départ** reprend les évaluations validées. Écris les constats (faits) et ton analyse séparément. Ajoute les objectifs : les boutons « + » proposent les axes de travail repérés dans les évaluations ; sinon écris l'objectif, puis le départ, la cible et l'échéance.

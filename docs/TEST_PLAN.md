@@ -62,5 +62,8 @@ Tests unitaires : `tests/unit/training-sheets.test.ts` ; sécurité base : bloc 
 - `tests/local/phase4-video-coding.test.ts` : touche unique et I / O réservées, marges bornées, playlist (doublon, séquence et joueuse d'un autre club refusées, retrait automatique d'une séquence supprimée), annotation (dessin validé, instant dans la séquence, raccourcissement bloqué), confidentialité (communication et joueuses sans accès).
 - `tests/e2e/recette-video-l3.cjs` : 11 étapes (jeu de départ et bouton personnel, codage au clic avec joueuse et à la touche, playlist créée depuis une séquence, ordre et message, annotation flèche + cercle, comparaison, bibliothèque tactique, mobile 390 px sur 4 écrans, droits de la communication, suppression de playlist sans perte de séquence).
 
+## Montage MP4 (28/11/2026)
+- `tests/e2e/recette-montage.cjs <captures> <mp4>` : playlist de 2 séquences dont une annotée ; aperçu de durée ; montage fabriqué dans Chromium ; MP4 téléchargé vérifié avec ffprobe (H.264 1280×720, AAC, durée attendue) ; images extraites (carton d'ouverture, carton de séquence, arrêt sur image avec flèche et texte).
+
 ## À ajouter dans les phases suivantes
 Calcul des indices (N/E, seuils, sources), confidentialité du onze provisoire, accès clip vs vidéo source, confidentialité médicale, exports PDF/PNG, restauration de sauvegarde.

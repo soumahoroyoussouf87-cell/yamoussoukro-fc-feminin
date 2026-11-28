@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Worker pdf.js copié tel quel (fichier tiers minifié).
     "public/pdfjs/**",
+    // Moteur de montage ffmpeg.wasm copié à la construction (fichiers tiers).
+    "public/ffmpeg/**",
   ]),
 ]);
 
