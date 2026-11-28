@@ -263,3 +263,72 @@ export async function deleteRpeRecord(id: string): Promise<R> {
   touch();
   return {};
 }
+
+// ----------------------------------------------------------------- Données GPS
+const metricSchema = z.object({
+  duration_min: z.number().positive().max(600).optional(),
+  total_distance_m: z.number().min(0).max(30000).optional(),
+  hsr_distance_m: z.number().min(0).max(15000).optional(),
+  sprint_distance_m: z.number().min(0).max(10000).optional(),
+  max_speed_kmh: z.number().positive().max(45).optional(),
+  sprints: z.number().int().min(0).max(500).optional(),
+  accelerations: z.number().int().min(0).max(2000).optional(),
+  decelerations: z.number().int().min(0).max(2000).optional(),
+  hr_avg: z.number().int().min(30).max(230).optional(),
+  hr_max: z.number().int().min(30).max(240).optional(),
+  player_load: z.number().min(0).max(5000).optional(),
+}).refine((m) => Object.keys(m).length > 0, { message: "Ligne sans aucune mesure." });
+
+const gpsImportSchema = z.object({
+  session_date: z.iso.date("Date requise"),
+  label: z.string().trim().min(2, "Intitulé requis").max(160),
+  source: z.enum(["statsports", "catapult", "polar", "playertek", "autre"]),
+  file_name: z.string().max(255).nullable(),
+  training_session_id: uuid.nullable(),
+  match_id: uuid.nullable(),
+  notes: optText(1000),
+  rows: z.array(z.object({
+    playerId: uuid,
+    drill: z.string().max(120),
+    metrics: metricSchema,
+    raw: z.record(z.string(), z.string()),
+  })).min(1, "Aucune ligne à importer.").max(1000, "1 000 lignes maximum par importation."),
+});
+
+/** Importe un fichier GPS déjà lu et vérifié dans le navigateur. Tout ou rien. */
+export async function importGps(payload: z.input<typeof gpsImportSchema>): Promise<R & { id?: string }> {
+  const ctx = await requirePermission("sportscience.write");
+  const s = gpsImportSchema.safeParse(payload);
+  if (!s.success) return { error: s.error.issues[0].message };
+  const { rows, ...meta } = s.data;
+  const keys = new Set<string>();
+  for (const r of rows) {
+    const k = `${r.playerId}|${r.drill}`;
+    if (keys.has(k)) return { error: "Deux lignes pour la même joueuse et le même exercice : retirez le doublon." };
+    keys.add(k);
+  }
+  const supabase = await createClient();
+  const { data: session, error } = await supabase.from("gps_sessions").insert({ club_id: ctx.clubId, ...meta }).select("id").single();
+  if (error || !session) return { error: error?.code === "23514" ? error.message : dbError(error, "Importation refusée.") };
+  for (let i = 0; i < rows.length; i += 200) {
+    const { error: e } = await supabase.from("gps_metrics").insert(rows.slice(i, i + 200).map((r) => ({
+      club_id: ctx.clubId, gps_session_id: session.id, player_id: r.playerId, drill: r.drill, raw: r.raw, ...r.metrics,
+    })));
+    if (e) {
+      await supabase.from("gps_sessions").delete().eq("id", session.id);
+      return { error: e.code === "23514" ? `Ligne refusée par la base : ${e.message}` : dbError(e, "Importation refusée : rien n'a été enregistré.") };
+    }
+  }
+  revalidatePath("/sport-science", "layout");
+  return { id: session.id };
+}
+
+export async function deleteGpsSession(id: string): Promise<R> {
+  await requirePermission("sportscience.write");
+  if (!uuid.safeParse(id).success) return { error: "Action invalide." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("gps_sessions").delete().eq("id", id).select("id");
+  if (error || !data?.length) return { error: dbError(error, "Suppression refusée.") };
+  revalidatePath("/sport-science", "layout");
+  redirect("/sport-science/gps");
+}

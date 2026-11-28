@@ -35,6 +35,11 @@ Tests unitaires : `tests/unit/training-sheets.test.ts` ; sécurité base : bloc 
 - `tests/local/phase3-tests.test.ts` : 12 protocoles, versionnage, copie du protocole, indice, validation, verrouillage, RLS.
 - `tests/e2e/recette-tests.cjs` : 11 étapes (protocole, saisie adjoint, validation, progression, IDI, droits, mobile 390 px).
 
+## Phase 5 · livraison 2 (28/11/2026)
+- `tests/unit/gps-csv.test.ts` : séparateur, guillemets, BOM, ligne d'en-tête après des lignes de titre, reconnaissance des colonnes, nombres (« 7,812.4 », « 7812,4 », « 1 250 »), durées, dates, conversion m/s → km/h, cellules vides laissées vides, valeurs illisibles et incohérentes signalées, correspondance des noms (accents, ordre, nom seul ambigu départagé par le numéro).
+- `tests/local/phase5-gps.test.ts` : droits d'import (préparateur, entraîneur principal), date future et autre club refusés, unicité joueuse / exercice, bornes et cohérence, joueuse d'un autre club, lecture par rôle, suppression en cascade et audit.
+- `tests/e2e/recette-gps.cjs` : 11 étapes avec `tests/e2e/fixtures/gps-statsports-exemple.csv` (en-tête après un titre, colonnes et capteur reconnus, 4 lignes importées et 2 écartées, valeurs en base identiques au fichier, page de session, droits adjoint / communication, mobile, suppression).
+
 ## Phase 3 · livraison 3 (27/11/2026)
 - `tests/unit/collective-engine.test.ts` : IPC pondéré, N/E exclu, IMP, IPS, IPR, compacité, IDC/IDS.
 - `tests/local/phase3-game-model.test.ts` : projet initial (41 principes, 100 %), figement, clone et publication contrôlée, systèmes, validation, verrouillage, copie de l'objectif de compacité, RLS.

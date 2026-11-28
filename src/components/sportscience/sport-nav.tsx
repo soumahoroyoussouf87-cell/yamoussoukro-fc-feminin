@@ -8,6 +8,7 @@ export function SportNav() {
         { href: "/sport-science/suivi-tests", label: "Suivi des tests" },
         { href: "/sport-science/charges", label: "Charges d'entraînement" },
         { href: "/sport-science/rpe", label: "RPE matchs et séances complémentaires" },
+        { href: "/sport-science/gps", label: "Données GPS" },
       ]}
     />
   );

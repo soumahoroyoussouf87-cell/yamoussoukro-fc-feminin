@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## [0.14.0] — 2026-11-28 — Phase 5 · livraison 2 : import des données GPS
+
+### Ajouté
+- Données GPS (migration 019) : import du fichier CSV exporté par le logiciel du capteur (STATSports, Catapult, Polar, PlayerTek ou autre). Assistant en cinq étapes : fichier (lu dans le navigateur, 5 Mo maximum, séparateur et encodage détectés), colonnes (reconnues automatiquement, modifiables), joueuses (noms reconnus sans accents et dans les deux ordres, numéro de maillot ; en cas de doute la ligne est laissée au staff), séance (date, intitulé, capteur, lien facultatif à une séance ou un match), vérification ligne par ligne.
+- Seules les valeurs présentes dans le fichier sont enregistrées : vitesse convertie de m/s en km/h, durée « h:mm:ss » en minutes, distance en km en mètres ; rien n'est complété ni estimé. Les lignes illisibles ou incohérentes (vitesse hors limites, haute intensité supérieure à la distance totale) sont écartées et signalées. La ligne d'origine est conservée.
+- Page d'une session GPS : session entière et exercices séparés, moyenne du groupe ; suppression d'une importation. Menu Données GPS actif (`sportscience.read`).
+
 ## [0.13.0] — 2026-11-28 — Phase 5 · livraison 1 : tests physiques et charges d'entraînement
 
 ### Ajouté
