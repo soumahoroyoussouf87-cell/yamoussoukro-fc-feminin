@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [0.13.0] — 2026-11-28 — Phase 5 · livraison 1 : tests physiques et charges d'entraînement
+
+### Ajouté
+- Tests physiques (migration 018) : 11 protocoles types répartis sur les 10 qualités du §38 (sprint 10 m et 30 m, CMJ, saut en longueur, T-test, 505, Yo-Yo IR1, VAMEVAL, 6 × 30 m, échelle de rythme, récupération cardiaque facultative). Unité et sens (« le plus bas / le plus haut est le meilleur ») fixes ; conditions, nombre d'essais et barème facultatif versionnés. Ajout de protocoles propres au club.
+- Séances de tests : choix des tests et des joueuses (présentes à la séance liée proposées), saisie essai par essai avec enregistrement automatique, meilleur essai et indice calculés par la base, circuit brouillon → soumis → validé, verrouillage et notification.
+- Suivi des tests : classement au dernier résultat validé, évolution absolue et relative entre le premier et le dernier résultat à version identique (vert = progression, rouge = régression), vue par joueuse.
+- Charges d'entraînement : sRPE (minutes × RPE) issu des présences, des matchs et des séances complémentaires ; par joueuse : charge 7 j, chronique (28 j, calculée après 21 jours d'historique), ratio aigu/chronique avec zones (sous-charge, cible, vigilance, pic), monotonie et contrainte ; moyenne hebdomadaire de l'équipe ; fiche détaillée (charge quotidienne 28 j, hebdomadaire 12 semaines, liste des activités).
+- RPE des matchs (`rpe_records`) : minutes reprises de la composition officielle et des remplacements, RPE par joueuse, date du coup d'envoi ; séances complémentaires (même durée et RPE pour plusieurs joueuses).
+- Menus Tests physiques et Charges d'entraînement actifs (`sportscience.read`).
+
+### Modifié
+- L'entraîneur principal reçoit `sportscience.write` (saisie des tests physiques et des charges dans les petits staffs).
+
 ## [0.12.0] — 2026-11-28 — Montage MP4 des playlists
 
 ### Ajouté

@@ -113,5 +113,11 @@ Fonctions : `app.set_updated_by()`, `app.guard_same_club()` (phase, schéma et t
 - `clip_annotations` : instant `at_s` dans la séquence, texte (300), `drawing` (formes en coordonnées 0-1 : flèche, trait, cercle, crayon ; 60 formes, 50 Ko). `app.guard_clip_annotations_range` empêche de raccourcir une séquence sous une annotation.
 - Gardes `app.guard_video_coding` (même club partout, élément et annotation figés sur leur parent). RLS `video.read` / `video.write`, journal et `updated_at`.
 
+## Tests physiques et charges (migration 018)
+- `physical_test_protocols` : qualité (10 du §38), unité, sens `better` (`bas` / `haut`), essais (1-10), barème facultatif `ref_best` (= 100) / `ref_limit` (= 0) cohérent avec le sens. `app.version_physical_protocol` incrémente la version quand conditions, essais ou barème changent ; code, unité et sens sont figés. Pas de suppression (désactivation).
+- `physical_test_sessions` (date, conditions, tests et joueuses choisis, circuit de validation `sportscience.write`, historique, notification) → `physical_test_results` (`trial_values` numeric[] ≤ essais du protocole, `best_value` et `index_value` calculés, copie de version, unité, sens et barème, figée à la validation).
+- `rpe_records` : charge hors entraînement (`match` lié à un match, unique par joueuse ; `complementaire` / `autre` avec intitulé), minutes, RPE 0-10, `srpe` calculé ; date d'un match = coup d'envoi (heure d'Abidjan) ; pas d'activité future.
+- RLS : lecture `sportscience.read` ; écriture des tests `sportscience.write` ; écriture des RPE `sportscience.write` ou `planning.write` (comme les présences). Aucune donnée médicale.
+
 ## Tables prévues (phases 3 à 6)
 Conformément au §45 du cahier des charges : planification, compétition complète (`match_squads`, `lineups` avec statut de workflow et historique, `match_events`, `delegations`…), tactique (`game_models`, `game_model_versions`…), performance (`evaluation_frameworks`, `framework_versions`, `position_criteria_weights`, `evaluation_scores`, `evaluation_evidence`, `performance_snapshots`…), vidéo (`videos`, `video_clips`, `clip_players`, `video_access_grants`…), développement, sport science, schéma `medical` séparé, `approval_workflows` / `approval_history`, `ai_reports` / `ai_report_sources`.

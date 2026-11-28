@@ -127,9 +127,9 @@ export const NAVIGATION: NavSection[] = [
   {
     title: "Sport science",
     items: [
-      { label: "Tests physiques", icon: Timer, phase: 5 },
+      { label: "Tests physiques", icon: Timer, href: "/sport-science/tests-physiques", phase: 5, permission: "sportscience.read" },
       { label: "Données GPS", icon: Activity, phase: 5 },
-      { label: "Charges d'entraînement", icon: Dumbbell, phase: 5 },
+      { label: "Charges d'entraînement", icon: Dumbbell, href: "/sport-science/charges", phase: 5, permission: "sportscience.read" },
       { label: "Récupération", icon: HeartPulse, phase: 5 },
       { label: "Disponibilité médicale", icon: Stethoscope, phase: 5 },
     ],

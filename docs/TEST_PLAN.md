@@ -65,5 +65,10 @@ Tests unitaires : `tests/unit/training-sheets.test.ts` ; sécurité base : bloc 
 ## Montage MP4 (28/11/2026)
 - `tests/e2e/recette-montage.cjs <captures> <mp4>` : playlist de 2 séquences dont une annotée ; aperçu de durée ; montage fabriqué dans Chromium ; MP4 téléchargé vérifié avec ffprobe (H.264 1280×720, AAC, durée attendue) ; images extraites (carton d'ouverture, carton de séquence, arrêt sur image avec flèche et texte).
 
+## Phase 5 · livraison 1 (28/11/2026)
+- `tests/unit/sport-science-engine.test.ts` : meilleur essai selon le sens, indice borné, évolution absolue / relative, séries quotidiennes et hebdomadaires, ratio aigu/chronique (non calculé avant 21 jours), monotonie (non calculée avec une seule activité ou une charge constante), zones, moyenne d'équipe.
+- `tests/local/phase5-sport-science.test.ts` : 11 protocoles types (aussi pour un nouveau club), lecture `sportscience.read` uniquement, versionnage et barème dans le bon sens, unité figée, essais en trop / valeur négative / joueuse d'un autre club refusés, validation et verrouillage, copie figée, staff médical en lecture seule, notification, RPE de match daté au coup d'envoi et unique, séance complémentaire (intitulé, pas de date future, RPE 0-10), droits d'écriture et de lecture.
+- `tests/e2e/recette-sport-science.cjs` : 14 étapes (protocoles et barème, deux séances validées, calculs à l'écran et en base, suivi avec évolution, charges de l'équipe avec 4 pics et 3 sous-charges, fiche joueuse, RPE de match, séance complémentaire, droits adjoint / communication / entraîneur principal, mobile 390 px).
+
 ## À ajouter dans les phases suivantes
 Calcul des indices (N/E, seuils, sources), confidentialité du onze provisoire, accès clip vs vidéo source, confidentialité médicale, exports PDF/PNG, restauration de sauvegarde.

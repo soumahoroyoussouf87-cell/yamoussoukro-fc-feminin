@@ -104,6 +104,15 @@ Toutes les valeurs proviennent des données saisies. « Non évalué » signifie
 - **Annoter** : clique sur le titre d'une séquence, mets en pause sur la bonne image, « Annoter cette image », dessine (flèche, cercle…), écris un texte, « Enregistrer ». À la lecture, la vidéo s'arrête sur l'annotation.
 - **Comparaison vidéo** : choisis une séquence à gauche et une à droite, puis « Lancer les deux ». **Bibliothèque tactique** : toutes les séquences « Référence » et « Objectif », par moment du jeu.
 
+## Tests physiques (Phase 5, 28/11/2026)
+- Menu **Sport science › Tests physiques**. Commence par « Protocoles » : adapte les conditions à ton matériel et, si tu veux un indice sur 100, indique la valeur qui vaut 100 et celle qui vaut 0 (facultatif).
+- « Nouvelle séance de tests » : coche les tests, la date et les conditions. Dans la séance, coche les joueuses, puis saisis chaque essai (laisse vide un essai non fait). Le meilleur essai se calcule seul.
+- « Soumettre » puis « Valider » : les résultats entrent dans **Suivi des tests** (classement, progression en vert, régression en rouge).
+
+## Charges d'entraînement (Phase 5, 28/11/2026)
+- La charge vient du **RPE** (effort ressenti de 0 à 10) × minutes. Pour les entraînements, saisis-le dans les présences de la fiche de séance ; pour les matchs et les séances complémentaires, dans **RPE matchs et séances complémentaires**.
+- **Charges d'entraînement** montre, pour chaque joueuse, la charge de la semaine, le ratio aigu/chronique (après 3 semaines de données) et la monotonie. Les joueuses en « pic de charge » apparaissent en premier. Ce sont des repères pour le staff, pas un diagnostic.
+
 ## Montage MP4 d'une séance vidéo (28/11/2026)
 - Ouvre la playlist, puis « Exporter le montage en MP4 ». Sur un **ordinateur** (Chrome ou Edge), choisis pour chaque vidéo le **fichier d'origine** (celui que tu as mis sur YouTube, sans l'avoir recoupé).
 - Coche ce que tu veux : carton d'ouverture, carton avant chaque séquence, arrêts sur image avec tes dessins. Pour une séance avec les joueuses, laisse décoché « fait et interprétation ».
