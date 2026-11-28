@@ -1,4 +1,3 @@
-
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
@@ -1507,6 +1506,102 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"physical_test_protocols": {
+                  Row: {
+                    "active": boolean,"better": string,"club_id": string,"code": string,"created_at": string,"id": string,"name": string,"objective": string | null,"quality": string,"ref_best": number | null,"ref_limit": number | null,"setup": string,"sort_order": number,"trials": number,"unit": string,"updated_at": string,"version_no": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"better": string,"club_id": string,"code": string,"created_at"?: string,"id"?: string,"name": string,"objective"?: string | null,"quality": string,"ref_best"?: number | null,"ref_limit"?: number | null,"setup": string,"sort_order"?: number,"trials"?: number,"unit": string,"updated_at"?: string,"version_no"?: number
+                  }
+                  Update: {
+                    "active"?: boolean,"better"?: string,"club_id"?: string,"code"?: string,"created_at"?: string,"id"?: string,"name"?: string,"objective"?: string | null,"quality"?: string,"ref_best"?: number | null,"ref_limit"?: number | null,"setup"?: string,"sort_order"?: number,"trials"?: number,"unit"?: string,"updated_at"?: string,"version_no"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "physical_test_protocols_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"physical_test_results": {
+                  Row: {
+                    "best_value": number | null,"better": string,"club_id": string,"created_at": string,"id": string,"index_value": number | null,"notes": string | null,"player_id": string,"protocol_id": string,"protocol_version": number,"recorded_by": string | null,"ref_best": number | null,"ref_limit": number | null,"test_session_id": string,"trial_values": (number)[],"unit": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "best_value"?: number | null,"better"?: string,"club_id": string,"created_at"?: string,"id"?: string,"index_value"?: number | null,"notes"?: string | null,"player_id": string,"protocol_id": string,"protocol_version"?: number,"recorded_by"?: string | null,"ref_best"?: number | null,"ref_limit"?: number | null,"test_session_id": string,"trial_values"?: (number)[],"unit"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "best_value"?: number | null,"better"?: string,"club_id"?: string,"created_at"?: string,"id"?: string,"index_value"?: number | null,"notes"?: string | null,"player_id"?: string,"protocol_id"?: string,"protocol_version"?: number,"recorded_by"?: string | null,"ref_best"?: number | null,"ref_limit"?: number | null,"test_session_id"?: string,"trial_values"?: (number)[],"unit"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "physical_test_results_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "physical_test_results_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_current_availability"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "physical_test_results_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "physical_test_results_protocol_id_fkey"
+      columns: ["protocol_id"]
+isOneToOne: false
+      referencedRelation: "physical_test_protocols"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "physical_test_results_test_session_id_fkey"
+      columns: ["test_session_id"]
+isOneToOne: false
+      referencedRelation: "physical_test_sessions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"physical_test_sessions": {
+                  Row: {
+                    "club_id": string,"conditions": string | null,"created_at": string,"created_by": string | null,"id": string,"location": string | null,"notes": string | null,"player_ids": (string)[],"protocol_ids": (string)[],"published_at": string | null,"season_id": string | null,"status": Database["public"]['Enums']["workflow_status"],"tested_on": string,"title": string,"training_session_id": string | null,"updated_at": string,"validated_at": string | null,"validated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id": string,"conditions"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"location"?: string | null,"notes"?: string | null,"player_ids"?: (string)[],"protocol_ids"?: (string)[],"published_at"?: string | null,"season_id"?: string | null,"status"?: Database["public"]['Enums']["workflow_status"],"tested_on": string,"title": string,"training_session_id"?: string | null,"updated_at"?: string,"validated_at"?: string | null,"validated_by"?: string | null
+                  }
+                  Update: {
+                    "club_id"?: string,"conditions"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"location"?: string | null,"notes"?: string | null,"player_ids"?: (string)[],"protocol_ids"?: (string)[],"published_at"?: string | null,"season_id"?: string | null,"status"?: Database["public"]['Enums']["workflow_status"],"tested_on"?: string,"title"?: string,"training_session_id"?: string | null,"updated_at"?: string,"validated_at"?: string | null,"validated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "physical_test_sessions_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "physical_test_sessions_season_id_fkey"
+      columns: ["season_id"]
+isOneToOne: false
+      referencedRelation: "seasons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "physical_test_sessions_training_session_id_fkey"
+      columns: ["training_session_id"]
+isOneToOne: false
+      referencedRelation: "training_sessions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"player_availability": {
                   Row: {
                     "club_id": string,"created_at": string,"created_by": string | null,"ended_on": string | null,"expected_end_on": string | null,"id": string,"player_id": string,"reason": Database["public"]['Enums']["availability_reason"] | null,"sporting_note": string | null,"starts_on": string,"status": Database["public"]['Enums']["availability_status"],"updated_at": string
@@ -1836,6 +1931,44 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"rpe_records": {
+                  Row: {
+                    "activity_on": string,"club_id": string,"created_at": string,"id": string,"label": string | null,"match_id": string | null,"minutes": number,"notes": string | null,"player_id": string,"recorded_by": string | null,"rpe": number,"source": string,"srpe": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity_on": string,"club_id": string,"created_at"?: string,"id"?: string,"label"?: string | null,"match_id"?: string | null,"minutes": number,"notes"?: string | null,"player_id": string,"recorded_by"?: string | null,"rpe": number,"source": string,"srpe"?: never,"updated_at"?: string
+                  }
+                  Update: {
+                    "activity_on"?: string,"club_id"?: string,"created_at"?: string,"id"?: string,"label"?: string | null,"match_id"?: string | null,"minutes"?: number,"notes"?: string | null,"player_id"?: string,"recorded_by"?: string | null,"rpe"?: number,"source"?: string,"srpe"?: never,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rpe_records_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rpe_records_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rpe_records_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_current_availability"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "rpe_records_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"seasons": {
                   Row: {
