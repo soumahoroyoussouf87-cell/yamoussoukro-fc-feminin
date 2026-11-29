@@ -218,3 +218,17 @@ export async function deleteReview(id: string): Promise<R> {
   touch(data[0].plan_id);
   return { ok: true };
 }
+
+// ----------------------------------------------------------------- Partage avec la joueuse
+/** Rend le plan visible dans l'espace de la joueuse (objectifs et exercices seulement, jamais l'analyse du staff). */
+export async function setPlanShared(id: string, shared: boolean): Promise<R> {
+  await requirePermission("development.write");
+  if (!uuid.safeParse(id).success || typeof shared !== "boolean") return { error: "Action invalide." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("development_plans").update({ shared_with_player: shared })
+    .eq("id", id).eq("scope", "individuel").select("id");
+  if (error) return { error: dbError(error, "Modification refusée.") };
+  if (!data?.length) return { error: "Seul un plan individuel peut être partagé avec la joueuse." };
+  touch(id);
+  return { ok: true };
+}

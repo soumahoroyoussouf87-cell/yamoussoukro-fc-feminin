@@ -11,6 +11,8 @@ import { DIMENSIONS } from "@/lib/performance/engine";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
 import { AddObjective, DeleteReviewButton, ObjectiveCard, PlanHeaderEditor, ReviewForm, type Measure, type Suggestion } from "@/components/development/plan-editor";
+import { ShareToggle } from "@/components/player/share-toggle";
+import { setPlanShared } from "@/lib/development/actions";
 import { DECISION_LABELS, OBJ_STATUS_LABELS, OBJ_STATUS_VARIANT, PLAN_STATUS_LABELS, SCOPE_LABELS } from "@/components/development/labels";
 
 export const metadata = { title: "Plan de développement" };
@@ -75,6 +77,15 @@ export default async function PlanPage({ params }: PageProps<"/developpement/[id
               </ul>
             </>
           )}
+        </section>
+      ) : null}
+
+      {individual ? (
+        <section aria-label="Partage avec la joueuse" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-3 text-sm">
+          <p className="text-muted-foreground">Espace joueuse : {plan.player!.name} voit les objectifs et les exercices, jamais le constat ni l&apos;analyse du staff.</p>
+          {editable
+            ? <ShareToggle shared={plan.shared_with_player} label="Partager le plan avec la joueuse" onChange={setPlanShared.bind(null, plan.id)} />
+            : <Badge variant={plan.shared_with_player ? "default" : "secondary"}>{plan.shared_with_player ? "Visible par la joueuse" : "Non partagé"}</Badge>}
         </section>
       ) : null}
 

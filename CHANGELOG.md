@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## [0.16.0] — 2026-11-29 — Phase 5 · livraison 4 : espace joueuse
+
+### Ajouté
+- Espace joueuse (migration 021), pensé pour le téléphone, pour une joueuse dont le compte est relié à sa fiche :
+  - « Ma semaine » : séances publiées des 7 prochains jours, ses convocations publiées (match, numéro, statut, sans commentaire du staff), sa disponibilité ;
+  - son effort ressenti (RPE de 0 à 10) en un clic après chaque séance où elle était présente, modifiable 3 jours ; les minutes reprennent l'horaire de la séance si le staff ne les a pas saisies ;
+  - son questionnaire de récupération (sommeil, fatigue, courbatures, stress, humeur), pour aujourd'hui ou hier, facultatif ;
+  - « Ma charge » (12 semaines, dernières activités), « Mes tests » (résultats validés et évolution), « Mon plan » et « Mes vidéos ».
+- Partage décidé par le staff : interrupteur « Partager avec la joueuse » sur un plan individuel (objectifs et exercices seulement, jamais le constat ni l'analyse) et, pour chaque joueuse, sur une séquence vidéo (le fait observé, jamais l'interprétation). Rien n'est partagé par défaut.
+- Toutes les lectures passent par des fonctions `public.player_*` qui ne renvoient que les données de la joueuse connectée et des colonnes choisies. Aucune donnée médicale.
+
 ## [0.15.0] — 2026-11-28 — Phase 5 · livraison 3 : suivi médical et récupération
 
 ### Ajouté

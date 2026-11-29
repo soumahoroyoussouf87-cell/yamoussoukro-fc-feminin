@@ -161,3 +161,15 @@ export async function deleteClip(id: string): Promise<R> {
   touch(data[0].video_id);
   return { ok: true };
 }
+
+/** Rend la séquence visible dans l'espace de la joueuse concernée (le fait observé, jamais l'interprétation du staff). */
+export async function setClipShared(clipId: string, playerId: string, shared: boolean): Promise<R> {
+  await requirePermission("video.write");
+  if (!uuid.safeParse(clipId).success || !uuid.safeParse(playerId).success || typeof shared !== "boolean") return { error: "Action invalide." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("clip_players").update({ shared_with_player: shared })
+    .eq("clip_id", clipId).eq("player_id", playerId).select("clip_id");
+  if (error || !data?.length) return { error: dbError(error, "Modification refusée.") };
+  revalidatePath(`/video/sequences/${clipId}`);
+  return { ok: true };
+}

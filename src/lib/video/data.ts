@@ -49,22 +49,22 @@ export async function getVideo(ctx: AccessContext, id: string): Promise<VideoRow
 
 export type Clip = {
   id: string; video_id: string; title: string; start_s: number; end_s: number; scope: ClipScope; sector_code: string | null; moment: string | null;
-  qualification: Qualification; fact: string | null; interpretation: string | null; players: { id: string; name: string }[];
+  qualification: Qualification; fact: string | null; interpretation: string | null; players: { id: string; name: string; shared: boolean }[];
   video?: { id: string; title: string; external_id: string; kind: VideoKind; recorded_on: string | null };
 };
 
-const CLIP_COLS = "id, video_id, title, start_s, end_s, scope, sector_code, moment, qualification, fact, interpretation, clip_players(player_id, players(first_name, last_name))";
+const CLIP_COLS = "id, video_id, title, start_s, end_s, scope, sector_code, moment, qualification, fact, interpretation, clip_players(player_id, shared_with_player, players(first_name, last_name))";
 type RawClip = {
   id: string; video_id: string; title: string; start_s: number | string; end_s: number | string; scope: string; sector_code: string | null; moment: string | null;
   qualification: string; fact: string | null; interpretation: string | null;
-  clip_players: { player_id: string; players: { first_name: string; last_name: string } | null }[];
+  clip_players: { player_id: string; shared_with_player: boolean; players: { first_name: string; last_name: string } | null }[];
   videos?: { id: string; title: string; external_id: string; kind: string; recorded_on: string | null } | null;
 };
 function toClip(c: RawClip): Clip {
   return {
     id: c.id, video_id: c.video_id, title: c.title, start_s: Number(c.start_s), end_s: Number(c.end_s), scope: c.scope as ClipScope, sector_code: c.sector_code,
     moment: c.moment, qualification: c.qualification as Qualification, fact: c.fact, interpretation: c.interpretation,
-    players: (c.clip_players ?? []).map((p) => ({ id: p.player_id, name: p.players ? `${p.players.first_name} ${p.players.last_name}` : "?" })),
+    players: (c.clip_players ?? []).map((p) => ({ id: p.player_id, name: p.players ? `${p.players.first_name} ${p.players.last_name}` : "?", shared: !!p.shared_with_player })),
     video: c.videos ? { ...c.videos, kind: c.videos.kind as VideoKind } : undefined,
   };
 }

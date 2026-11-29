@@ -166,14 +166,14 @@ isOneToOne: false
                   ]
                 },"clip_players": {
                   Row: {
-                    "clip_id": string,"club_id": string,"created_at": string,"id": string,"player_id": string,"updated_at": string
+                    "clip_id": string,"club_id": string,"created_at": string,"id": string,"player_id": string,"shared_with_player": boolean,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "clip_id": string,"club_id": string,"created_at"?: string,"id"?: string,"player_id": string,"updated_at"?: string
+                    "clip_id": string,"club_id": string,"created_at"?: string,"id"?: string,"player_id": string,"shared_with_player"?: boolean,"updated_at"?: string
                   }
                   Update: {
-                    "clip_id"?: string,"club_id"?: string,"created_at"?: string,"id"?: string,"player_id"?: string,"updated_at"?: string
+                    "clip_id"?: string,"club_id"?: string,"created_at"?: string,"id"?: string,"player_id"?: string,"shared_with_player"?: boolean,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -506,14 +506,14 @@ isOneToOne: false
                   ]
                 },"development_plans": {
                   Row: {
-                    "analysis": string | null,"closed_at": string | null,"club_id": string,"created_at": string,"created_by": string | null,"ends_on": string,"findings": string | null,"id": string,"next_review_on": string | null,"owner_staff_id": string | null,"player_id": string | null,"scope": string,"sector_code": string | null,"starts_on": string,"status": string,"title": string,"updated_at": string
+                    "analysis": string | null,"closed_at": string | null,"club_id": string,"created_at": string,"created_by": string | null,"ends_on": string,"findings": string | null,"id": string,"next_review_on": string | null,"owner_staff_id": string | null,"player_id": string | null,"scope": string,"sector_code": string | null,"shared_with_player": boolean,"starts_on": string,"status": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "analysis"?: string | null,"closed_at"?: string | null,"club_id": string,"created_at"?: string,"created_by"?: string | null,"ends_on": string,"findings"?: string | null,"id"?: string,"next_review_on"?: string | null,"owner_staff_id"?: string | null,"player_id"?: string | null,"scope": string,"sector_code"?: string | null,"starts_on": string,"status"?: string,"title": string,"updated_at"?: string
+                    "analysis"?: string | null,"closed_at"?: string | null,"club_id": string,"created_at"?: string,"created_by"?: string | null,"ends_on": string,"findings"?: string | null,"id"?: string,"next_review_on"?: string | null,"owner_staff_id"?: string | null,"player_id"?: string | null,"scope": string,"sector_code"?: string | null,"shared_with_player"?: boolean,"starts_on": string,"status"?: string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "analysis"?: string | null,"closed_at"?: string | null,"club_id"?: string,"created_at"?: string,"created_by"?: string | null,"ends_on"?: string,"findings"?: string | null,"id"?: string,"next_review_on"?: string | null,"owner_staff_id"?: string | null,"player_id"?: string | null,"scope"?: string,"sector_code"?: string | null,"starts_on"?: string,"status"?: string,"title"?: string,"updated_at"?: string
+                    "analysis"?: string | null,"closed_at"?: string | null,"club_id"?: string,"created_at"?: string,"created_by"?: string | null,"ends_on"?: string,"findings"?: string | null,"id"?: string,"next_review_on"?: string | null,"owner_staff_id"?: string | null,"player_id"?: string | null,"scope"?: string,"sector_code"?: string | null,"shared_with_player"?: boolean,"starts_on"?: string,"status"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -2814,6 +2814,24 @@ isOneToOne: false
                            },
 "my_permissions":
 { Args: { "p_club": string }; Returns: string[]
+                           },
+"player_development":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"player_load":
+{ Args: { "p_from": string }; Returns: Json
+                           },
+"player_physical_results":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"player_recent_sessions":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"player_set_session_rpe":
+{ Args: { "p_rpe": number,"p_session": string }; Returns: undefined
+                           },
+"player_videos":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "publish_framework_version":
 { Args: { "p_version": string }; Returns: undefined

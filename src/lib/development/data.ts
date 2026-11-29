@@ -45,14 +45,14 @@ export type Review = {
   id: string; reviewed_on: string; facts: string | null; interpretation: string | null; decision: Decision; next_review_on: string | null;
   author: string | null; items: { objective_id: string; value: number | null; status: ObjStatus; comment: string | null }[];
 };
-export type PlanFull = Omit<PlanRow, "objectives"> & { owner_staff_id: string | null; findings: string | null; analysis: string | null; objectives: Objective[]; reviews: Review[] };
+export type PlanFull = Omit<PlanRow, "objectives"> & { shared_with_player: boolean; owner_staff_id: string | null; findings: string | null; analysis: string | null; objectives: Objective[]; reviews: Review[] };
 
 const num = (v: unknown) => (v == null ? null : Number(v));
 
 export async function loadPlan(ctx: AccessContext, id: string): Promise<PlanFull | null> {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null;
   const supabase = await createClient();
-  const { data: p } = await supabase.from("development_plans").select(`${PLAN_COLS}, owner_staff_id, findings, analysis`).eq("id", id).eq("club_id", ctx.clubId).maybeSingle();
+  const { data: p } = await supabase.from("development_plans").select(`${PLAN_COLS}, owner_staff_id, findings, analysis, shared_with_player`).eq("id", id).eq("club_id", ctx.clubId).maybeSingle();
   if (!p) return null;
   const [{ data: objs }, { data: reviews }] = await Promise.all([
     supabase.from("development_objectives")
@@ -70,7 +70,7 @@ export async function loadPlan(ctx: AccessContext, id: string): Promise<PlanFull
   const base = toRow(p as unknown as RawPlan);
   return {
     ...base,
-    owner_staff_id: p.owner_staff_id, findings: p.findings, analysis: p.analysis,
+    owner_staff_id: p.owner_staff_id, findings: p.findings, analysis: p.analysis, shared_with_player: p.shared_with_player,
     objectives: (objs ?? []).map((o) => ({
       id: o.id, label: o.label, dimension: o.dimension as ObjDimension | null, criterion_code: o.criterion_code, measure: o.measure,
       baseline: num(o.baseline), target: num(o.target), unit: o.unit, due_on: o.due_on, priority: o.priority as Objective["priority"],

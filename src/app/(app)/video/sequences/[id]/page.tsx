@@ -7,6 +7,8 @@ import { MOMENT_LABELS, SECTOR_LABELS } from "@/lib/performance/collective";
 import { PageHeader } from "@/components/ui/page-header";
 import { AnnotationStudio } from "@/components/video/annotations";
 import { AddToPlaylist } from "@/components/video/playlists";
+import { ShareToggle } from "@/components/player/share-toggle";
+import { setClipShared } from "@/lib/video/actions";
 import { CLIP_SCOPE_LABELS, QUALIFICATION_META, VIDEO_KIND_LABELS } from "@/components/video/labels";
 
 export const metadata = { title: "Séquence vidéo" };
@@ -29,6 +31,19 @@ export default async function ClipPage({ params }: PageProps<"/video/sequences/[
         <Link href={`/video/comparaison?a=${c.id}`} className="font-medium text-primary hover:underline">Comparer avec une autre séquence</Link>
         {editable ? <AddToPlaylist clipId={c.id} playlists={playlists} /> : null}
       </div>
+      {editable && c.players.length ? (
+        <section aria-label="Partage avec les joueuses" className="flex flex-col gap-2 rounded-xl border bg-card p-3 text-sm">
+          <p className="text-muted-foreground">Espace joueuse : la joueuse voit la séquence et le fait observé, jamais l&apos;interprétation du staff.</p>
+          <ul className="flex flex-wrap gap-3">
+            {c.players.map((p) => (
+              <li key={p.id} className="flex items-center gap-2">
+                <span className="font-medium">{p.name}</span>
+                <ShareToggle shared={p.shared} label={`Partager avec ${p.name}`} onChange={setClipShared.bind(null, c.id, p.id)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {c.fact || c.interpretation ? (
         <div className="grid gap-2 rounded-xl border bg-card p-3 text-sm sm:grid-cols-2">
           {c.fact ? <p><strong>Fait observé :</strong> {c.fact}</p> : null}

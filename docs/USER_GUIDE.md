@@ -126,6 +126,12 @@ Toutes les valeurs proviennent des données saisies. « Non évalué » signifie
 - Menu **Sport science › Récupération** : choisis le jour, puis note pour chaque joueuse ce qu'elle a répondu (tout est facultatif). L'enregistrement est automatique.
 - Les valeurs en orange (peu de sommeil, fatigue ou courbatures fortes…) sont des repères pour en parler avec la joueuse, pas un diagnostic.
 
+## Espace joueuse (Phase 5, 29/11/2026)
+- Pour ouvrir l'espace d'une joueuse : **Administration › Utilisateurs**, invite-la avec le rôle « Joueuse » et relie le compte à sa fiche. Elle se connecte depuis son téléphone et arrive directement sur son espace.
+- Elle y voit ses séances publiées des 7 prochains jours, ses convocations publiées, sa charge, ses tests validés. Elle note elle-même son effort (RPE) après chaque séance (3 jours pour le faire) et peut remplir son questionnaire de récupération.
+- **Partager un plan** : sur la page du plan individuel, interrupteur « Partager avec la joueuse ». Elle voit les objectifs et les exercices, jamais le constat ni l'analyse du staff.
+- **Partager une séquence vidéo** : sur la page de la séquence, un interrupteur par joueuse concernée. Elle voit la séquence et le fait observé, jamais l'interprétation du staff.
+
 ## Montage MP4 d'une séance vidéo (28/11/2026)
 - Ouvre la playlist, puis « Exporter le montage en MP4 ». Sur un **ordinateur** (Chrome ou Edge), choisis pour chaque vidéo le **fichier d'origine** (celui que tu as mis sur YouTube, sans l'avoir recoupé).
 - Coche ce que tu veux : carton d'ouverture, carton avant chaque séquence, arrêts sur image avec tes dessins. Pour une séance avec les joueuses, laisse décoché « fait et interprétation ».
