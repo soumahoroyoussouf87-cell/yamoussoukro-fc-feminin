@@ -16,10 +16,11 @@ Source de vérité : `supabase/migrations/*.sql`. Toutes les tables : `id uuid` 
 | role_permissions | role_id, permission_id | PK composée ; écriture par migration uniquement |
 | user_roles | user_id, club_id, role_id, team_id?, granted_by, granted_at, revoked_at | unique actif ; jamais supprimée ; trigger anti-escalade |
 | positions | code (GB, DC, DD, DG, PD, PG, N6, N8, N10, AD, AG, N9), label, line, framework_key | référentiel global |
-| players | club_id, profile_id?, first_name, last_name, birth_date, nationality, height_cm (120-220), preferred_foot, photo_path, joined_on, admin_status, licence_number, archived_at | licence unique par club |
+| players | club_id, profile_id?, first_name, last_name, birth_date, nationality, height_cm (120-220), preferred_foot, photo_path, joined_on, admin_status, official_name, archived_at | official_name = identité complète de la licence |
 | player_seasons | player_id, season_id, team_id, shirt_number (1-99), tactical_role, status | n° unique par saison+équipe |
 | player_positions | player_id, position_id, is_primary | un seul principal |
 | player_documents | player_id, kind, title, storage_path, expires_on, uploaded_by | |
+| player_licences | player_id (clé), club_id, licence_number, category (professionnel/amateur), season_label | confidentiel : lecture `players.documents.read`, écriture `players.documents.write`, aucune joueuse ; numéro unique par club (migration 022) |
 | player_availability | player_id, status, reason, sporting_note (≤500), starts_on, expected_end_on, ended_on | motif obligatoire si non disponible ; **aucune donnée médicale** |
 | player_current_availability (vue) | statut du jour | `security_invoker` |
 | staff_members | club_id, team_id?, profile_id?, role_id, identité, contact, qualifications, dates, status | e-mail validé |

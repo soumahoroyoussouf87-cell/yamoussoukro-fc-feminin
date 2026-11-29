@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requirePermission, type AccessContext } from "@/lib/auth";
+import { can, requirePermission, type AccessContext } from "@/lib/auth";
 import { getClubHeader } from "@/lib/club";
 import { createClient } from "@/lib/supabase/server";
 
@@ -24,7 +24,9 @@ const playerSchema = z.object({
   preferred_foot: z.preprocess(emptyToNull, z.enum(["droit", "gauche", "deux"]).nullable()),
   joined_on: optDate,
   admin_status: z.enum(["licenciee", "en_cours", "non_licenciee", "pret", "essai", "partie"]),
-  licence_number: optText,
+  official_name: z.preprocess(emptyToNull, z.string().trim().min(2).max(160).nullable()),
+  licence_number: z.preprocess(emptyToNull, z.string().trim().toUpperCase().min(3, "Numéro trop court").max(40).nullable()),
+  licence_category: z.preprocess(emptyToNull, z.enum(["professionnel", "amateur"]).nullable()),
   shirt_number: optInt(1, 99, "Numéro entre 1 et 99"),
   tactical_role: optText,
   primary_position: z.preprocess(emptyToNull, z.uuid().nullable()),
@@ -49,7 +51,7 @@ function fieldErrors(error: z.ZodError): FormState {
 
 function dbError(message: string): FormState {
   if (message.includes("player_seasons_shirt_unique")) return { error: "Ce numéro de maillot est déjà attribué cette saison.", fieldErrors: { shirt_number: "Numéro déjà utilisé" } };
-  if (message.includes("players_licence_unique")) return { error: "Ce numéro de licence existe déjà.", fieldErrors: { licence_number: "Licence déjà enregistrée" } };
+  if (message.includes("player_licences_club_id_licence_number_key")) return { error: "Ce numéro de licence existe déjà.", fieldErrors: { licence_number: "Licence déjà enregistrée" } };
   return { error: "L'enregistrement a échoué. Vérifiez vos droits et réessayez." };
 }
 
@@ -90,6 +92,25 @@ async function syncSeason(ctx: AccessContext, playerId: string, shirt: number | 
   return error?.message ?? null;
 }
 
+/**
+ * Numéro de licence : table confidentielle `player_licences`. Seuls les comptes
+ * autorisés à gérer les documents administratifs l'écrivent ; pour les autres,
+ * le champ n'est ni affiché ni pris en compte.
+ */
+async function syncLicence(ctx: AccessContext, playerId: string, number: string | null, category: "professionnel" | "amateur" | null) {
+  if (!can(ctx, "players.documents.write")) return null;
+  const supabase = await createClient();
+  if (!number) {
+    const { error } = await supabase.from("player_licences").delete().eq("player_id", playerId);
+    return error?.message ?? null;
+  }
+  const { error } = await supabase.from("player_licences").upsert(
+    { player_id: playerId, club_id: ctx.clubId, licence_number: number, category },
+    { onConflict: "player_id" },
+  );
+  return error?.message ?? null;
+}
+
 export async function createPlayer(_: FormState, formData: FormData): Promise<FormState> {
   const ctx = await requirePermission("players.write");
   const parsed = parse(formData);
@@ -109,7 +130,7 @@ export async function createPlayer(_: FormState, formData: FormData): Promise<Fo
       preferred_foot: v.preferred_foot,
       joined_on: v.joined_on,
       admin_status: v.admin_status,
-      licence_number: v.licence_number,
+      official_name: v.official_name,
       created_by: ctx.userId,
     })
     .select("id")
@@ -125,9 +146,10 @@ export async function createPlayer(_: FormState, formData: FormData): Promise<Fo
 
   const posErr = await syncPositions(ctx.clubId, player.id, v.primary_position, v.secondary_positions);
   const seasonErr = await syncSeason(ctx, player.id, v.shirt_number, v.tactical_role);
-  if (posErr || seasonErr) {
+  const licenceErr = await syncLicence(ctx, player.id, v.licence_number, v.licence_category);
+  if (posErr || seasonErr || licenceErr) {
     await supabase.from("players").delete().eq("id", player.id);
-    return dbError(seasonErr ?? posErr ?? "");
+    return dbError(seasonErr ?? posErr ?? licenceErr ?? "");
   }
 
   revalidatePath("/effectif");
@@ -157,7 +179,7 @@ export async function updatePlayer(playerId: string, _: FormState, formData: For
       preferred_foot: v.preferred_foot,
       joined_on: v.joined_on,
       admin_status: v.admin_status,
-      licence_number: v.licence_number,
+      official_name: v.official_name,
       ...(photo.path ? { photo_path: photo.path } : {}),
     })
     .eq("id", playerId)
@@ -166,7 +188,10 @@ export async function updatePlayer(playerId: string, _: FormState, formData: For
   if (!updated?.length) return { error: "Modification refusée ou fiche introuvable." };
   if (photo.path && previous?.photo_path) await supabase.storage.from("player-photos").remove([previous.photo_path]);
 
-  const err = (await syncSeason(ctx, playerId, v.shirt_number, v.tactical_role)) ?? (await syncPositions(ctx.clubId, playerId, v.primary_position, v.secondary_positions));
+  const err =
+    (await syncSeason(ctx, playerId, v.shirt_number, v.tactical_role)) ??
+    (await syncPositions(ctx.clubId, playerId, v.primary_position, v.secondary_positions)) ??
+    (await syncLicence(ctx, playerId, v.licence_number, v.licence_category));
   if (err) return dbError(err);
 
   revalidatePath("/effectif");

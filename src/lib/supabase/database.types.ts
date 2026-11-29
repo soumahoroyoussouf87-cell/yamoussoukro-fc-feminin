@@ -1736,6 +1736,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"player_licences": {
+                  Row: {
+                    "category": string | null,"club_id": string,"created_at": string,"licence_number": string,"player_id": string,"season_label": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category"?: string | null,"club_id": string,"created_at"?: string,"licence_number": string,"player_id": string,"season_label"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "category"?: string | null,"club_id"?: string,"created_at"?: string,"licence_number"?: string,"player_id"?: string,"season_label"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "player_licences_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_licences_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"player_positions": {
                   Row: {
                     "club_id": string,"created_at": string,"id": string,"is_primary": boolean,"player_id": string,"position_id": string
@@ -1820,14 +1846,14 @@ isOneToOne: false
                   ]
                 },"players": {
                   Row: {
-                    "admin_status": Database["public"]['Enums']["player_admin_status"],"archived_at": string | null,"birth_date": string | null,"club_id": string,"created_at": string,"created_by": string | null,"first_name": string,"height_cm": number | null,"id": string,"joined_on": string | null,"last_name": string,"licence_number": string | null,"nationality": string | null,"photo_path": string | null,"preferred_foot": Database["public"]['Enums']["preferred_foot"] | null,"profile_id": string | null,"updated_at": string
+                    "admin_status": Database["public"]['Enums']["player_admin_status"],"archived_at": string | null,"birth_date": string | null,"club_id": string,"created_at": string,"created_by": string | null,"first_name": string,"height_cm": number | null,"id": string,"joined_on": string | null,"last_name": string,"nationality": string | null,"official_name": string | null,"photo_path": string | null,"preferred_foot": Database["public"]['Enums']["preferred_foot"] | null,"profile_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "admin_status"?: Database["public"]['Enums']["player_admin_status"],"archived_at"?: string | null,"birth_date"?: string | null,"club_id": string,"created_at"?: string,"created_by"?: string | null,"first_name": string,"height_cm"?: number | null,"id"?: string,"joined_on"?: string | null,"last_name": string,"licence_number"?: string | null,"nationality"?: string | null,"photo_path"?: string | null,"preferred_foot"?: Database["public"]['Enums']["preferred_foot"] | null,"profile_id"?: string | null,"updated_at"?: string
+                    "admin_status"?: Database["public"]['Enums']["player_admin_status"],"archived_at"?: string | null,"birth_date"?: string | null,"club_id": string,"created_at"?: string,"created_by"?: string | null,"first_name": string,"height_cm"?: number | null,"id"?: string,"joined_on"?: string | null,"last_name": string,"nationality"?: string | null,"official_name"?: string | null,"photo_path"?: string | null,"preferred_foot"?: Database["public"]['Enums']["preferred_foot"] | null,"profile_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "admin_status"?: Database["public"]['Enums']["player_admin_status"],"archived_at"?: string | null,"birth_date"?: string | null,"club_id"?: string,"created_at"?: string,"created_by"?: string | null,"first_name"?: string,"height_cm"?: number | null,"id"?: string,"joined_on"?: string | null,"last_name"?: string,"licence_number"?: string | null,"nationality"?: string | null,"photo_path"?: string | null,"preferred_foot"?: Database["public"]['Enums']["preferred_foot"] | null,"profile_id"?: string | null,"updated_at"?: string
+                    "admin_status"?: Database["public"]['Enums']["player_admin_status"],"archived_at"?: string | null,"birth_date"?: string | null,"club_id"?: string,"created_at"?: string,"created_by"?: string | null,"first_name"?: string,"height_cm"?: number | null,"id"?: string,"joined_on"?: string | null,"last_name"?: string,"nationality"?: string | null,"official_name"?: string | null,"photo_path"?: string | null,"preferred_foot"?: Database["public"]['Enums']["preferred_foot"] | null,"profile_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {

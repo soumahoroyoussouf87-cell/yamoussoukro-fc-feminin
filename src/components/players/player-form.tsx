@@ -18,7 +18,9 @@ export type PlayerFormValues = {
   preferred_foot?: string | null;
   joined_on?: string | null;
   admin_status?: string;
+  official_name?: string | null;
   licence_number?: string | null;
+  licence_category?: string | null;
   shirt_number?: number | null;
   tactical_role?: string | null;
   primary_position?: string | null;
@@ -32,6 +34,7 @@ export function PlayerForm({
   hasSeason,
   cancelHref,
   submitLabel,
+  showLicence = false,
 }: {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   positions: Position[];
@@ -39,6 +42,8 @@ export function PlayerForm({
   hasSeason: boolean;
   cancelHref: string;
   submitLabel: string;
+  /** Réservé aux comptes autorisés à gérer les documents administratifs. */
+  showLicence?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const fe = state.fieldErrors ?? {};
@@ -49,11 +54,14 @@ export function PlayerForm({
       <Card>
         <CardHeader><CardTitle className="text-base">Identité</CardTitle></CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Field label="Prénom *" htmlFor="first_name" error={fe.first_name}>
+          <Field label="Prénom d'usage *" htmlFor="first_name" hint="Affiché sur les listes et les affiches" error={fe.first_name}>
             <Input id="first_name" name="first_name" required defaultValue={initial.first_name} autoComplete="off" />
           </Field>
           <Field label="Nom *" htmlFor="last_name" error={fe.last_name}>
             <Input id="last_name" name="last_name" required defaultValue={initial.last_name} autoComplete="off" />
+          </Field>
+          <Field label="Nom officiel (licence)" htmlFor="official_name" error={fe.official_name} hint="Tous les prénoms et le nom, tels qu'écrits sur la licence" className="sm:col-span-2 lg:col-span-3">
+            <Input id="official_name" name="official_name" defaultValue={initial.official_name ?? ""} autoComplete="off" />
           </Field>
           <Field label="Date de naissance" htmlFor="birth_date" error={fe.birth_date}>
             <Input id="birth_date" name="birth_date" type="date" defaultValue={initial.birth_date ?? ""} />
@@ -120,9 +128,20 @@ export function PlayerForm({
               <option value="partie">Partie</option>
             </Select>
           </Field>
-          <Field label="Numéro de licence" htmlFor="licence_number" error={fe.licence_number}>
-            <Input id="licence_number" name="licence_number" defaultValue={initial.licence_number ?? ""} />
-          </Field>
+          {showLicence ? (
+            <>
+              <Field label="Numéro de licence (confidentiel)" htmlFor="licence_number" error={fe.licence_number} hint="Visible uniquement par l'administration du club">
+                <Input id="licence_number" name="licence_number" defaultValue={initial.licence_number ?? ""} autoComplete="off" />
+              </Field>
+              <Field label="Type de licence" htmlFor="licence_category" error={fe.licence_category}>
+                <Select id="licence_category" name="licence_category" defaultValue={initial.licence_category ?? ""}>
+                  <option value="">Non renseigné</option>
+                  <option value="professionnel">Professionnelle</option>
+                  <option value="amateur">Amateur</option>
+                </Select>
+              </Field>
+            </>
+          ) : null}
           <Field label="Date d'intégration" htmlFor="joined_on" error={fe.joined_on}>
             <Input id="joined_on" name="joined_on" type="date" defaultValue={initial.joined_on ?? ""} />
           </Field>

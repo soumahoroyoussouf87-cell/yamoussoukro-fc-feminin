@@ -44,7 +44,7 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/e
     .maybeSingle();
   if (!p) notFound();
 
-  const [photos, { data: seasons }, { data: availability }, { data: docs }] = await Promise.all([
+  const [photos, { data: seasons }, { data: availability }, { data: docs }, { data: licence }] = await Promise.all([
     signPhotos("player-photos", [p.photo_path]),
     supabase.from("player_seasons").select("shirt_number, tactical_role, status, seasons(label), teams(name)").eq("player_id", id),
     can(ctx, "availability.read")
@@ -52,6 +52,10 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/e
       : Promise.resolve({ data: null }),
     can(ctx, "players.documents.read")
       ? supabase.from("player_documents").select("id, kind, title, expires_on, created_at").eq("player_id", id).order("created_at", { ascending: false })
+      : Promise.resolve({ data: null }),
+    // Licence fédérale : confidentielle, réservée à l'administration du club (RLS).
+    can(ctx, "players.documents.read")
+      ? supabase.from("player_licences").select("licence_number, category").eq("player_id", id).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
 
@@ -90,6 +94,7 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/e
           <CardHeader><CardTitle className="text-base">Informations générales</CardTitle></CardHeader>
           <CardContent>
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+              {p.official_name ? <div className="col-span-2 sm:col-span-3"><Info label="Nom officiel (licence)" value={p.official_name} /></div> : null}
               <Info label="Date de naissance" value={p.birth_date ? `${formatDate(p.birth_date)} (${ageFrom(p.birth_date)} ans)` : null} />
               <Info label="Nationalité" value={p.nationality} />
               <Info label="Taille" value={p.height_cm ? `${p.height_cm} cm` : null} />
@@ -99,7 +104,9 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/e
               <Info label="Rôle tactique" value={current?.tactical_role} />
               <Info label="Date d'intégration" value={p.joined_on ? formatDate(p.joined_on) : null} />
               <Info label="Statut administratif" value={ADMIN_STATUS_LABELS[p.admin_status]} />
-              <Info label="Licence" value={p.licence_number} />
+              {can(ctx, "players.documents.read") ? (
+                <Info label="Licence (confidentiel)" value={licence ? `${licence.licence_number}${licence.category ? ` · ${licence.category === "professionnel" ? "professionnelle" : "amateur"}` : ""}` : null} />
+              ) : null}
             </dl>
           </CardContent>
         </Card>

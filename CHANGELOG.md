@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## [0.16.1] — 2026-11-29 — Registre des licences
+
+### Ajouté
+- Nom officiel (identité complète de la licence) sur la fiche joueuse ; le prénom affiché sur les listes et affiches devient le « prénom d'usage ».
+- Numéro de licence fédérale et type (professionnelle / amateur) dans une table confidentielle `player_licences` (migration 022) : visibles et modifiables uniquement par les comptes qui gèrent les documents administratifs (Administrateur, Directeur sportif en lecture, Team Manager). Les joueuses, même pour leur propre licence, et le reste du staff n'y ont pas accès.
+
+### Modifié
+- La colonne `players.licence_number`, lisible par tout le staff et par la joueuse, est supprimée ; ses valeurs éventuelles sont reprises dans `player_licences`.
+
 ## [0.16.0] — 2026-11-29 — Phase 5 · livraison 4 : espace joueuse
 
 ### Ajouté
