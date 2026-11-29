@@ -129,5 +129,10 @@ Fonctions : `app.set_updated_by()`, `app.guard_same_club()` (phase, schéma et t
 - Fonctions `public.medical_injuries`, `medical_save_injury`, `medical_add_step`, `medical_delete_step`, `medical_delete_injury` (`security definer`, contrôle `medical.read` / `medical.write`, dates non futures, joueuse du club). `medical.sync_injury` tient à jour l'étape, la date de retour et la ligne de `player_availability` (indisponible / restreinte / fin la veille de la reprise complète, motif « blessure », aucune note).
 - `public.wellness_records` : une réponse par joueuse et par jour (sommeil 0-16 h, échelles 1-5, au moins une valeur, pas de date future). Lecture `sportscience.read` ou `medical.read`, écriture `sportscience.write` ou `medical.write`. Pas de journal général.
 
+## Espace joueuse (migration 021)
+- `development_plans.shared_with_player` et `clip_players.shared_with_player` (faux par défaut) : partage décidé par le staff.
+- `wellness_records` : politiques supplémentaires pour la joueuse reliée (lecture de ses réponses, saisie et correction pour aujourd'hui ou hier, fuseau Africa/Abidjan).
+- `app.require_player()` et fonctions `public.player_physical_results`, `player_load(date)`, `player_recent_sessions`, `player_set_session_rpe(uuid, smallint)`, `player_development`, `player_videos`, `player_convocations` (`security definer`, données de la joueuse connectée uniquement, colonnes choisies : ni constat, ni analyse, ni interprétation, ni commentaire confidentiel).
+
 ## Tables prévues (phases 3 à 6)
 Conformément au §45 du cahier des charges : planification, compétition complète (`match_squads`, `lineups` avec statut de workflow et historique, `match_events`, `delegations`…), tactique (`game_models`, `game_model_versions`…), performance (`evaluation_frameworks`, `framework_versions`, `position_criteria_weights`, `evaluation_scores`, `evaluation_evidence`, `performance_snapshots`…), vidéo (`videos`, `video_clips`, `clip_players`, `video_access_grants`…), développement, sport science, schéma `medical` séparé, `approval_workflows` / `approval_history`, `ai_reports` / `ai_report_sources`.
