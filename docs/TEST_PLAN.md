@@ -40,6 +40,10 @@ Tests unitaires : `tests/unit/training-sheets.test.ts` ; sécurité base : bloc 
 - `tests/local/phase5-gps.test.ts` : droits d'import (préparateur, entraîneur principal), date future et autre club refusés, unicité joueuse / exercice, bornes et cohérence, joueuse d'un autre club, lecture par rôle, suppression en cascade et audit.
 - `tests/e2e/recette-gps.cjs` : 11 étapes avec `tests/e2e/fixtures/gps-statsports-exemple.csv` (en-tête après un titre, colonnes et capteur reconnus, 4 lignes importées et 2 écartées, valeurs en base identiques au fichier, page de session, droits adjoint / communication, mobile, suppression).
 
+## Phase 5 · livraison 3 (28/11/2026)
+- `tests/local/phase5-medical.test.ts` : déclaration réservée au staff médical, schéma `medical` illisible en direct (même pour le médical, l'entraîneur et l'admin), lecture réservée, disponibilité « indisponible · blessure » sans note, étapes → restreinte / disponible (fin la veille de la reprise), suppression d'étape et resynchronisation, dates et joueuses contrôlées, première étape protégée, journal médical séparé, suppression en cascade de la disponibilité ; récupération : droits de saisie et de lecture, unicité par jour, échelles, pas de date future ni de réponse vide, hors journal général.
+- `tests/e2e/recette-medical.cjs` : 10 étapes (déclaration, vue de l'entraîneur sans détail et accès refusé, étapes du retour au jeu, historique, journaux, accès refusé au préparateur / communication / team manager, questionnaire de récupération avec virgule et valeur hors échelle, lecture seule de l'adjoint, mobile, suppression).
+
 ## Phase 3 · livraison 3 (27/11/2026)
 - `tests/unit/collective-engine.test.ts` : IPC pondéré, N/E exclu, IMP, IPS, IPR, compacité, IDC/IDS.
 - `tests/local/phase3-game-model.test.ts` : projet initial (41 principes, 100 %), figement, clone et publication contrôlée, systèmes, validation, verrouillage, copie de l'objectif de compacité, RLS.

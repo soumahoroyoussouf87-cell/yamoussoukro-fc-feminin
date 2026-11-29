@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## [0.15.0] — 2026-11-28 — Phase 5 · livraison 3 : suivi médical et récupération
+
+### Ajouté
+- Suivi médical (migration 020, schéma séparé `medical`) réservé au staff médical : déclaration d'une blessure sans diagnostic (zone, côté, contexte, mécanisme, retour prévu, observations de soins), étapes du retour au jeu (soins, réathlétisation, reprise individuelle, reprise partielle, reprise complète), jours d'absence, historique par joueuse.
+- La disponibilité sportive suit automatiquement : indisponible (motif « blessure »), restreinte à la reprise partielle, disponible le jour de la reprise complète. Le reste du staff ne voit aucun détail médical.
+- Le schéma `medical` n'est pas exposé par l'API : lecture et écriture uniquement par les fonctions `public.medical_*`, qui vérifient `medical.read` / `medical.write`. Journal médical séparé ; rien de médical dans le journal général lisible par l'administrateur.
+- Récupération : questionnaire quotidien facultatif (sommeil en heures, qualité du sommeil, fatigue, courbatures, stress, humeur de 1 à 5) saisi par la sport science ou le médical, enregistrement automatique, moyennes sur 7 jours et repères en orange.
+- Menus « Récupération » et « Suivi médical » actifs.
+
 ## [0.14.0] — 2026-11-28 — Phase 5 · livraison 2 : import des données GPS
 
 ### Ajouté

@@ -130,8 +130,8 @@ export const NAVIGATION: NavSection[] = [
       { label: "Tests physiques", icon: Timer, href: "/sport-science/tests-physiques", phase: 5, permission: "sportscience.read" },
       { label: "Données GPS", icon: Activity, href: "/sport-science/gps", phase: 5, permission: "sportscience.read" },
       { label: "Charges d'entraînement", icon: Dumbbell, href: "/sport-science/charges", phase: 5, permission: "sportscience.read" },
-      { label: "Récupération", icon: HeartPulse, phase: 5 },
-      { label: "Disponibilité médicale", icon: Stethoscope, phase: 5 },
+      { label: "Récupération", icon: HeartPulse, href: "/sport-science/recuperation", phase: 5, permission: "sportscience.read" },
+      { label: "Suivi médical", icon: Stethoscope, href: "/medical", phase: 5, permission: "medical.read" },
     ],
   },
   {
