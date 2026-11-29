@@ -140,6 +140,28 @@ describe("Effectif", () => {
     expect(tm).toHaveLength(1);
   });
 
+  it("le numéro de licence n'est visible que par l'administration du club", async () => {
+    const number = `T${RUN}`.toUpperCase();
+    const { error } = await accounts.tm.client.from("player_licences").insert({ club_id: CLUB, player_id: playerId, licence_number: number, category: "amateur" });
+    expect(error).toBeNull();
+    for (const key of ["admin", "tm"]) {
+      const { data } = await accounts[key].client.from("player_licences").select("licence_number").eq("player_id", playerId);
+      expect(data).toHaveLength(1);
+    }
+    // Ni le staff sportif, ni la communication, ni la joueuse elle-même.
+    for (const key of ["coach", "comm", "kit", "player", "player2", "nobody"]) {
+      const { data } = await accounts[key].client.from("player_licences").select("licence_number").eq("player_id", playerId);
+      expect(data ?? []).toHaveLength(0);
+    }
+    const { data: changed } = await accounts.coach.client.from("player_licences").update({ licence_number: "X999" }).eq("player_id", playerId).select("player_id");
+    expect(changed ?? []).toHaveLength(0);
+    const { error: e2 } = await accounts.coach.client.from("player_licences").insert({ club_id: CLUB, player_id: player2Id, licence_number: `C${RUN}` });
+    expect(e2).not.toBeNull();
+    // L'ancienne colonne publique n'existe plus.
+    const { error: e3 } = await accounts.player.client.from("players").select("licence_number").eq("id", playerId);
+    expect(e3).not.toBeNull();
+  });
+
   it("le stockage photo respecte les permissions", async () => {
     const file = new Blob([new Uint8Array([137, 80, 78, 71])], { type: "image/png" });
     const pathA = `${CLUB}/${playerId}/photo-${RUN}.png`;
