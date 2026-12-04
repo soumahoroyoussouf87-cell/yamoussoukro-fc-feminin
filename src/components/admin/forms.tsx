@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { activateCompetition, activateSeason, createCompetition, createSeason, inviteUser, revokeRole, updateClub } from "@/app/(app)/administration/actions";
+import { activateCompetition, activateSeason, createCompetition, createSeason, inviteUser, resendInvitation, revokeRole, updateClub } from "@/app/(app)/administration/actions";
 import type { FormState } from "@/app/(app)/effectif/actions";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
@@ -50,6 +50,20 @@ export function RevokeButton({ id }: { id: string }) {
     <span className="inline-flex items-center gap-2">
       <ConfirmButton onConfirm={async () => setErr((await revokeRole(id)).error)} label="Révoquer" confirmLabel="Confirmer la révocation" />
       {err ? <span role="alert" className="text-xs text-danger">{err}</span> : null}
+    </span>
+  );
+}
+
+export function ResendInviteButton({ userId }: { userId: string }) {
+  const [res, setRes] = useState<{ error?: string; ok?: string }>({});
+  const [pending, start] = useTransition();
+  return (
+    <span className="inline-flex flex-col items-end gap-1">
+      <Button type="button" size="sm" variant="secondary" disabled={pending || !!res.ok} onClick={() => start(async () => setRes(await resendInvitation(userId)))}>
+        {pending ? "Envoi…" : res.ok ? "Invitation renvoyée" : "Renvoyer l'invitation"}
+      </Button>
+      {res.error ? <span role="alert" className="max-w-64 text-xs text-danger">{res.error}</span> : null}
+      {res.ok ? <span role="status" className="text-xs text-success">{res.ok}</span> : null}
     </span>
   );
 }

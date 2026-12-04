@@ -4,7 +4,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
-import { InviteForm, RevokeButton } from "@/components/admin/forms";
+import { InviteForm, ResendInviteButton, RevokeButton } from "@/components/admin/forms";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { formatDate } from "@/lib/utils";
 
 export const metadata = { title: "Utilisateurs" };
@@ -21,7 +22,22 @@ export default async function UsersPage() {
   const { data: profiles } = ids.length ? await supabase.from("profiles").select("id, full_name, email").in("id", ids) : { data: [] };
   const byId = new Map((profiles ?? []).map((p) => [p.id, p]));
   const active = (grants ?? []).filter((g) => !g.revoked_at);
+
+  // Comptes jamais connectés (invitation non acceptée) : lecture Auth côté serveur,
+  // après vérification de « users.manage ». Sans clé service_role, on n'affiche rien.
+  const pending = new Set<string>();
+  try {
+    const admin = createAdminClient();
+    const others = [...new Set(active.map((g) => g.user_id))].filter((id) => id !== ctx.userId);
+    const users = await Promise.all(others.map((id) => admin.auth.admin.getUserById(id)));
+    for (const { data } of users) if (data.user && !data.user.last_sign_in_at) pending.add(data.user.id);
+  } catch {
+    // clé absente : bouton masqué
+  }
   const revoked = (grants ?? []).filter((g) => g.revoked_at);
+  // Un seul bouton « Renvoyer » par personne, même si elle a plusieurs rôles.
+  const firstGrant = new Map<string, string>();
+  for (const g of active) if (!firstGrant.has(g.user_id)) firstGrant.set(g.user_id, g.id);
 
   return (
     <>
@@ -44,10 +60,23 @@ export default async function UsersPage() {
               const p = byId.get(g.user_id);
               return (
                 <TR key={g.id}>
-                  <TD><p className="font-semibold">{p?.full_name || "—"}</p><p className="text-xs text-muted-foreground">{p?.email}</p></TD>
+                  <TD>
+                    <p className="font-semibold">{p?.full_name || "—"}</p>
+                    <p className="text-xs text-muted-foreground">{p?.email}</p>
+                    {pending.has(g.user_id) ? <p className="mt-1 text-xs font-semibold text-warning">Invitation en attente : jamais connecté(e)</p> : null}
+                  </TD>
                   <TD><Badge variant={g.roles?.code === "admin" ? "default" : "secondary"}>{g.roles?.label}</Badge></TD>
                   <TD className="text-muted-foreground">{formatDate(g.granted_at)}</TD>
-                  <TD className="text-right">{g.user_id === ctx.userId ? <span className="text-xs text-muted-foreground">Vous</span> : <RevokeButton id={g.id} />}</TD>
+                  <TD className="text-right">
+                    {g.user_id === ctx.userId ? (
+                      <span className="text-xs text-muted-foreground">Vous</span>
+                    ) : (
+                      <span className="inline-flex flex-wrap items-start justify-end gap-2">
+                        {pending.has(g.user_id) && firstGrant.get(g.user_id) === g.id ? <ResendInviteButton userId={g.user_id} /> : null}
+                        <RevokeButton id={g.id} />
+                      </span>
+                    )}
+                  </TD>
                 </TR>
               );
             })}
