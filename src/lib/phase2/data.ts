@@ -117,6 +117,7 @@ export async function listPlayerOptions(ctx: AccessContext) {
         line: primary?.line ?? null,
         sort: (lineOrder[primary?.line ?? ""] ?? 9) * 100 + (primary?.sort_order ?? 99),
         availability: av.get(p.id) ?? null,
+        photo_path: p.photo_path as string | null,
       };
     })
     .sort((a, b) => a.sort - b.sort || a.last_name.localeCompare(b.last_name));
