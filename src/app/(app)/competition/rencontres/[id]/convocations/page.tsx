@@ -3,6 +3,7 @@ import { ImageIcon, Printer } from "lucide-react";
 import { can, requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getApprovalHistory, listPlayerOptions } from "@/lib/phase2/data";
+import { signPhotos } from "@/lib/data/players";
 import { setWorkflowStatus } from "@/lib/phase2/workflow-actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -34,6 +35,8 @@ export default async function SquadPage({ params }: PageProps<"/competition/renc
     getApprovalHistory("match_squads", squad.id),
     showComments ? supabase.rpc("squad_confidential_comments", { p_squad: squad.id }) : Promise.resolve({ data: [] as { player_id: string; confidential_comment: string | null }[] }),
   ]);
+  const photos = await signPhotos("player-photos", players.map((p) => p.photo_path));
+  const playersView = players.map((p) => ({ id: p.id, name: p.name, shirt: p.shirt, position: p.position, positionLabel: p.positionLabel, availability: p.availability, photoUrl: p.photo_path ? photos.get(p.photo_path) ?? null : null }));
   const cm = new Map((comments.data ?? []).map((c) => [c.player_id, c.confidential_comment]));
   const initial = Object.fromEntries((squad.match_squad_players ?? []).map((p) => [p.player_id, { status: p.status, shirt: p.shirt_number, comment: cm.get(p.player_id) ?? null }]));
   const locked = ["valide", "publie", "archive"].includes(squad.status) && !can(ctx, "lineups.validate");
@@ -50,7 +53,7 @@ export default async function SquadPage({ params }: PageProps<"/competition/renc
         </div>
       </div>
       <ApprovalHistory items={history} />
-      <SquadForm action={saveSquad.bind(null, squad.id, id)} players={players} initial={initial} sizeLimit={squad.size_limit} notes={squad.notes} readOnly={!write || locked} showComments={showComments} />
+      <SquadForm action={saveSquad.bind(null, squad.id, id)} players={playersView} initial={initial} sizeLimit={squad.size_limit} notes={squad.notes} readOnly={!write || locked} showComments={showComments} />
     </div>
   );
 }
