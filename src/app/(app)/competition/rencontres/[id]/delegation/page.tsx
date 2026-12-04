@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Printer, Trash2, UserPlus } from "lucide-react";
 import { can, requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { getApprovalHistory, listStaffOptions } from "@/lib/phase2/data";
+import { getApprovalHistory, getMatch, listStaffOptions } from "@/lib/phase2/data";
+import { isKit } from "@/lib/phase2/kits";
+import { KitPicker } from "@/components/phase2/kit-picker";
 import { DELEGATION_GROUP_LABELS } from "@/lib/phase2/labels";
 import { setWorkflowStatus } from "@/lib/phase2/workflow-actions";
 import { Button } from "@/components/ui/button";
@@ -11,7 +13,7 @@ import { AutoForm } from "@/components/phase2/auto-form";
 import { WorkflowBar } from "@/components/phase2/workflow-bar";
 import { ApprovalHistory } from "@/components/phase2/approval-history";
 import { ActionButton } from "@/components/phase2/action-button";
-import { addDelegationMember, createDelegation, importSquadToDelegation, removeDelegationMember, saveDelegation } from "../../../actions";
+import { addDelegationMember, createDelegation, importSquadToDelegation, removeDelegationMember, saveDelegation, setDelegationKit } from "../../../actions";
 
 export const metadata = { title: "Délégation" };
 
@@ -36,7 +38,8 @@ export default async function DelegationPage({ params }: PageProps<"/competition
       </Card>
     );
   }
-  const [staff, history] = await Promise.all([listStaffOptions(ctx), getApprovalHistory("delegations", d.id)]);
+  const [staff, history, match] = await Promise.all([listStaffOptions(ctx), getApprovalHistory("delegations", d.id), getMatch(id)]);
+  const suggestedKit = match && isKit(match.home_away) ? match.home_away : null;
   const locked = ["valide", "publie", "archive"].includes(d.status) && !validate;
   const editable = write && !locked;
   const members = d.delegation_members ?? [];
@@ -55,7 +58,16 @@ export default async function DelegationPage({ params }: PageProps<"/competition
       <ApprovalHistory items={history} />
 
       <div className="grid gap-4 xl:grid-cols-[1fr_400px]">
-        <div>
+        <div className="flex flex-col gap-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Tenue du match</CardTitle>
+              <CardDescription>Le maillot choisi apparaît en photo sur le document officiel (impression et export).</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <KitPicker value={isKit(d.kit) ? d.kit : null} editable={editable} suggested={suggestedKit} onSave={setDelegationKit.bind(null, d.id, id)} />
+            </CardContent>
+          </Card>
           {editable ? (
             <AutoForm action={saveDelegation.bind(null, d.id, id)} submitLabel="Enregistrer la délégation"
               fields={[
