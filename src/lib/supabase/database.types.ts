@@ -1988,6 +1988,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"report_reviews": {
+                  Row: {
+                    "club_id": string,"created_at": string,"created_by": string | null,"domain": string,"id": string,"period_from": string,"period_key": string,"period_label": string,"period_to": string,"priorities": string | null,"status": string,"strengths": string | null,"summary": string | null,"updated_at": string,"updated_by": string | null,"validated_at": string | null,"validated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id": string,"created_at"?: string,"created_by"?: string | null,"domain": string,"id"?: string,"period_from": string,"period_key": string,"period_label": string,"period_to": string,"priorities"?: string | null,"status"?: string,"strengths"?: string | null,"summary"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"validated_at"?: string | null,"validated_by"?: string | null
+                  }
+                  Update: {
+                    "club_id"?: string,"created_at"?: string,"created_by"?: string | null,"domain"?: string,"id"?: string,"period_from"?: string,"period_key"?: string,"period_label"?: string,"period_to"?: string,"priorities"?: string | null,"status"?: string,"strengths"?: string | null,"summary"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"validated_at"?: string | null,"validated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "report_reviews_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"role_permissions": {
                   Row: {
                     "created_at": string,"permission_id": string,"role_id": string

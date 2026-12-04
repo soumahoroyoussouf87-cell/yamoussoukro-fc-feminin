@@ -126,6 +126,12 @@ Toutes les valeurs proviennent des données saisies. « Non évalué » signifie
 - Menu **Sport science › Récupération** : choisis le jour, puis note pour chaque joueuse ce qu'elle a répondu (tout est facultatif). L'enregistrement est automatique.
 - Les valeurs en orange (peu de sommeil, fatigue ou courbatures fortes…) sont des repères pour en parler avec la joueuse, pas un diagnostic.
 
+## Rapports bilan (04/12/2026)
+- Menu **Rapports › Rapports bilan**. Choisis la période en haut : la saison, ou un mois.
+- Sept cartes : coach, performance, médical, analyse vidéo, compétition, tactique, joueuses. « Ouvrir et commenter » affiche les chiffres déjà calculés et un cadre pour écrire la synthèse, les points forts et les axes prioritaires. « Enregistrer le brouillon » garde ton texte ; « Valider le bilan » met la date de validation sur le document.
+- « PDF » (ou « Imprimer / PDF ») ouvre le document aux couleurs du club, à imprimer ou enregistrer en PDF. « Bilan complet (PDF) » rassemble tous les bilans auxquels tu as accès, un par page.
+- Le bilan médical n'est visible et modifiable que par le staff médical.
+
 ## Espace joueuse (Phase 5, 29/11/2026)
 - Pour ouvrir l'espace d'une joueuse : **Administration › Utilisateurs**, invite-la avec le rôle « Joueuse » et relie le compte à sa fiche. Elle se connecte depuis son téléphone et arrive directement sur son espace.
 - Elle y voit ses séances publiées des 7 prochains jours, ses convocations publiées, sa charge, ses tests validés. Elle note elle-même son effort (RPE) après chaque séance (3 jours pour le faire) et peut remplir son questionnaire de récupération.
