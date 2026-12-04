@@ -130,7 +130,8 @@ Toutes les valeurs proviennent des données saisies. « Non évalué » signifie
 - Menu **Rapports › Rapports bilan**. Choisis la période en haut : la saison, ou un mois.
 - Sept cartes : coach, performance, médical, analyse vidéo, compétition, tactique, joueuses. « Ouvrir et commenter » affiche les chiffres déjà calculés et un cadre pour écrire la synthèse, les points forts et les axes prioritaires. « Enregistrer le brouillon » garde ton texte ; « Valider le bilan » met la date de validation sur le document.
 - « PDF » (ou « Imprimer / PDF ») ouvre le document aux couleurs du club, à imprimer ou enregistrer en PDF. « Bilan complet (PDF) » rassemble tous les bilans auxquels tu as accès, un par page.
-- Le bilan médical n'est visible et modifiable que par le staff médical.
+- **Bilan général** (en haut) : la vue d'ensemble de la saison ou du mois, avec les chiffres clés et les synthèses écrites dans chaque bilan.
+- Le bilan médical est rédigé par le staff médical ; l'entraîneur principal peut le lire sans le modifier.
 
 ## Espace joueuse (Phase 5, 29/11/2026)
 - Pour ouvrir l'espace d'une joueuse : **Administration › Utilisateurs**, invite-la avec le rôle « Joueuse » et relie le compte à sa fiche. Elle se connecte depuis son téléphone et arrive directement sur son espace.

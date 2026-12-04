@@ -2850,6 +2850,9 @@ isOneToOne: false
 "medical_injuries":
 { Args: { "p_club": string,"p_player"?: string }; Returns: Json
                            },
+"medical_report_injuries":
+{ Args: { "p_club": string }; Returns: Json
+                           },
 "medical_save_injury":
 { Args: { "p_body_zone": string,"p_care_notes": string,"p_club": string,"p_context": string,"p_expected_return_on": string,"p_id": string,"p_mechanism": string,"p_occurred_on": string,"p_player": string,"p_side": string }; Returns: string
                            },

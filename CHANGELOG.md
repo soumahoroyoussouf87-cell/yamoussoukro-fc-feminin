@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## [0.17.1] — 2026-12-04 — Bilan général et bilan médical pour l'entraîneur principal
+
+### Ajouté
+- **Bilan général** (de la saison ou du mois) en tête de Rapports bilan : chiffres clés de chaque domaine accessible et synthèses du staff reprises des autres bilans, sur un seul document ; commentaire propre (reports.write). Le « Bilan complet » commence par lui.
+- Permission « medical.report.read » (migration 024) : l'entraîneur principal consulte le bilan médical en lecture seule (chiffres, blessures de la période, commentaire du staff médical), sans accès au Suivi médical ni aux notes de soins (`public.medical_report_injuries`). Seul le staff médical rédige le bilan médical.
+
 ## [0.17.0] — 2026-12-04 — Rapports bilan
 
 ### Ajouté

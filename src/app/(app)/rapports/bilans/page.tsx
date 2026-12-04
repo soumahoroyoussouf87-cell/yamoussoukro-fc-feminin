@@ -4,7 +4,7 @@ import { Lock, Printer } from "lucide-react";
 import { requireStaff } from "@/lib/auth";
 import { getScope } from "@/lib/phase2/data";
 import { listReviews } from "@/lib/reports/bilan-data";
-import { BILAN_DOMAINS, bilanPeriods, canReadDomain, canWriteDomain, DOMAIN_META, pickBilanPeriod } from "@/lib/reports/bilan-domains";
+import { BILAN_DOMAINS, bilanPeriods, canReadDomain, canWriteDomain, DOMAIN_META, domainTitle, pickBilanPeriod } from "@/lib/reports/bilan-domains";
 import { DOMAIN_ICONS } from "@/components/reports/domain-icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,10 +37,10 @@ export default async function BilansPage({ searchParams }: PageProps<"/rapports/
           const ok = canReadDomain(ctx.permissions, d);
           const r = reviews.get(d);
           return (
-            <Card key={d} className={ok ? "" : "opacity-60"}>
+            <Card key={d} className={`${ok ? "" : "opacity-60"} ${d === "general" ? "border-fuchsia/60 md:col-span-2 xl:col-span-3" : ""}`}>
               <CardHeader>
                 <div className="flex items-start justify-between gap-2">
-                  <CardTitle className="flex items-center gap-2 text-base"><Icon className="size-4 text-primary-text" />{meta.title}</CardTitle>
+                  <CardTitle className="flex items-center gap-2 text-base"><Icon className="size-4 text-primary-text" />{domainTitle(d, period)}</CardTitle>
                   {!ok ? <Badge variant="outline"><Lock className="mr-1 size-3" />Accès réservé</Badge>
                     : r?.status === "valide" ? <Badge variant="success">Validé</Badge>
                     : r ? <Badge variant="warning">Brouillon</Badge>
@@ -54,7 +54,7 @@ export default async function BilansPage({ searchParams }: PageProps<"/rapports/
                     <Button asChild size="sm"><Link href={`/rapports/bilans/${d}${q}`}>{canWriteDomain(ctx.permissions, d) ? "Ouvrir et commenter" : "Ouvrir"}</Link></Button>
                     <Button asChild size="sm" variant="outline"><Link href={`/impression/rapport-bilan/${d}${q}`} target="_blank"><Printer />PDF</Link></Button>
                   </>
-                ) : <p className="text-xs text-muted-foreground">{d === "medical" ? "Réservé au staff médical (secret médical)." : "Votre rôle ne donne pas accès à ce bilan."}</p>}
+                ) : <p className="text-xs text-muted-foreground">{d === "medical" ? "Réservé au staff médical et à l'entraîneur principal." : "Votre rôle ne donne pas accès à ce bilan."}</p>}
               </CardContent>
             </Card>
           );

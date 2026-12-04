@@ -4,7 +4,7 @@ import { ArrowLeft, Printer } from "lucide-react";
 import { requireStaff } from "@/lib/auth";
 import { getScope } from "@/lib/phase2/data";
 import { listReviews, loadBilan } from "@/lib/reports/bilan-data";
-import { bilanPeriods, canReadDomain, canWriteDomain, DOMAIN_META, isDomain, pickBilanPeriod } from "@/lib/reports/bilan-domains";
+import { bilanPeriods, canReadDomain, canWriteDomain, DOMAIN_META, domainTitle, isDomain, pickBilanPeriod } from "@/lib/reports/bilan-domains";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -35,7 +35,7 @@ export default async function BilanDomainPage({ params, searchParams }: PageProp
   return (
     <div>
       <Link href={`/rapports/bilans?periode=${encodeURIComponent(period.key)}`} className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline"><ArrowLeft className="size-4" />Rapports bilan</Link>
-      <PageHeader eyebrow={`Rapports bilan · ${period.label}`} title={meta.title} description={meta.description}
+      <PageHeader eyebrow={`Rapports bilan · ${period.label}`} title={domainTitle(domaine, period)} description={meta.description}
         actions={<Button asChild><Link href={`/impression/rapport-bilan/${domaine}?periode=${encodeURIComponent(period.key)}`} target="_blank"><Printer />Imprimer / PDF</Link></Button>} />
       <PeriodPicker periods={periods} current={period.key} base={`/rapports/bilans/${domaine}`} />
       <Card className="mb-6">
@@ -58,7 +58,7 @@ export default async function BilanDomainPage({ params, searchParams }: PageProp
       <h2 className="mb-2 font-display text-lg font-bold uppercase">Aperçu du document</h2>
       <div className="overflow-x-auto rounded-xl bg-[#4b5468] p-3 sm:p-6">
         <div className="print-sheet">
-          <DocHeader title={meta.title} subtitle={period.label} reference={periodReference(period)} />
+          <DocHeader title={domainTitle(domaine, period)} subtitle={period.label} reference={periodReference(period)} />
           <BilanBody bilan={bilan} />
           <ReviewBlock review={review} />
         </div>
