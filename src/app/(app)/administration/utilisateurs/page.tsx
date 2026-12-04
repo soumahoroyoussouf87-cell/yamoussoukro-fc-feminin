@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
-import { InviteForm, ResendInviteButton, RevokeButton } from "@/components/admin/forms";
+import { AccessLinkButton, InviteForm, ResendInviteButton, RevokeButton } from "@/components/admin/forms";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatDate } from "@/lib/utils";
 
@@ -73,6 +73,7 @@ export default async function UsersPage() {
                     ) : (
                       <span className="inline-flex flex-wrap items-start justify-end gap-2">
                         {pending.has(g.user_id) && firstGrant.get(g.user_id) === g.id ? <ResendInviteButton userId={g.user_id} /> : null}
+                        {firstGrant.get(g.user_id) === g.id ? <AccessLinkButton userId={g.user_id} /> : null}
                         <RevokeButton id={g.id} />
                       </span>
                     )}
