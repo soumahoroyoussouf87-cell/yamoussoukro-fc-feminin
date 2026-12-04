@@ -161,9 +161,17 @@
 .print-sheet table { width: 100%; border-collapse: collapse; font-size: 11px; }
 .print-sheet th, .print-sheet td { border: 1px solid #cfd5e3; padding: 4px 6px; text-align: left; vertical-align: top; }
 .print-sheet th { background: #eef1f7; font-weight: 700; text-transform: uppercase; font-size: 9.5px; letter-spacing: 0.04em; }
+/* Document tenant sur une seule page A4 (ex. délégation officielle) : hauteur fixe,
+   mise en page serrée, et réduction automatique (FitToPage) si le contenu déborde. */
+.print-sheet.a4-one { height: 297mm; min-height: 297mm; overflow: hidden; padding: 9mm 11mm 8mm; }
+.print-sheet.a4-one .fit-body { min-height: 100%; display: flex; flex-direction: column; }
+.print-sheet.compact table { font-size: 10px; }
+.print-sheet.compact th, .print-sheet.compact td { padding: 2px 5px; line-height: 1.3; }
+.print-sheet.compact th { font-size: 8.5px; }
 @media print {
   @page { size: A4; margin: 0; }
   html, body { background: #fff !important; }
   .no-print { display: none !important; }
   .print-sheet { box-shadow: none; margin: 0; width: auto; min-height: auto; }
+  .print-sheet.a4-one { width: 210mm; height: 296mm; min-height: 0; break-after: avoid; }
 }
