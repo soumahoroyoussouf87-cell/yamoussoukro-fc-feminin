@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/app/(app)/effectif/actions";
 import { dbError, emptyToNull, optInt, optText, optTime, optUuid, reqDate, zodErrors } from "@/lib/phase2/forms";
 import { getScope } from "@/lib/phase2/data";
+import { isKit } from "@/lib/phase2/kits";
 
 const path = (matchId: string, sub = "") => `/competition/rencontres/${matchId}${sub}`;
 const optDateTime = z.preprocess(emptyToNull, z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Date et heure invalides").nullable());
@@ -336,6 +337,16 @@ export async function saveDelegation(id: string, matchId: string, _: FormState, 
   if (error || !data?.length) return { error: dbError(error, "Enregistrement refusé.") };
   revalidatePath(path(matchId, "/delegation"));
   return { ok: "Délégation enregistrée." };
+}
+
+/** Tenue du match (null = aucune). Enregistrée immédiatement au clic. */
+export async function setDelegationKit(id: string, matchId: string, kit: string | null): Promise<{ error?: string } | void> {
+  await requirePermission("delegations.write");
+  if (kit !== null && !isKit(kit)) return { error: "Tenue inconnue." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("delegations").update({ kit }).eq("id", id).select("id");
+  if (error || !data?.length) return { error: dbError(error, "Enregistrement refusé.") };
+  revalidatePath(path(matchId, "/delegation"));
 }
 
 const GROUPS = ["joueuse", "staff_technique", "staff_performance", "staff_medical", "administration", "communication", "logistique", "autre"] as const;

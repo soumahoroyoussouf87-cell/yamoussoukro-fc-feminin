@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { DocFooter, DocHeader } from "@/components/phase2/doc-header";
 import { FitToPage } from "@/components/phase2/fit-to-page";
 import { DELEGATION_GROUP_LABELS } from "@/lib/phase2/labels";
+import { KITS, type KitId } from "@/lib/phase2/kits";
 
 export type DelegationRow = { id: string; group: string; name: string; fn: string; room: string };
 
@@ -59,9 +60,11 @@ export function DelegationSheet(props: {
   tripProgram?: string | null;
   equipment?: string | null;
   budget: string;
+  kit?: KitId | null;
 }) {
   const { info, rows } = props;
   const lines = buildLines(rows);
+  const kit = props.kit ? KITS[props.kit] : null;
   const twoColumns = rows.length > DELEGATION_SINGLE_COLUMN_MAX;
   // Informations en deux paires par ligne ; la dernière (souvent longue) prend toute la largeur.
   const pairs: [string, string | null][][] = [];
@@ -92,18 +95,31 @@ export function DelegationSheet(props: {
         ) : (
           <div className="mb-3"><MembersTable lines={lines} /></div>
         )}
-        {props.schedule || props.tripProgram || props.equipment ? (
-          <div className="mb-2 grid grid-cols-2 gap-x-4 gap-y-2 text-[11px] leading-snug">
-            {props.schedule ? <div><h3 className="font-bold uppercase">Horaires</h3><p className="whitespace-pre-line">{props.schedule}</p></div> : null}
-            {props.tripProgram ? <div><h3 className="font-bold uppercase">Programme du déplacement</h3><p className="whitespace-pre-line">{props.tripProgram}</p></div> : null}
-            {props.equipment ? <div><h3 className="font-bold uppercase">Matériel</h3><p className="whitespace-pre-line">{props.equipment}</p></div> : null}
+        {/* Bas de page : notes puis signatures à gauche, photo de la tenue à droite. */}
+        <div className="flex flex-1 items-stretch gap-4">
+          <div className="flex min-w-0 flex-1 flex-col">
+            {props.schedule || props.tripProgram || props.equipment ? (
+              <div className="mb-2 grid grid-cols-2 gap-x-4 gap-y-2 text-[11px] leading-snug">
+                {props.schedule ? <div><h3 className="font-bold uppercase">Horaires</h3><p className="whitespace-pre-line">{props.schedule}</p></div> : null}
+                {props.tripProgram ? <div><h3 className="font-bold uppercase">Programme du déplacement</h3><p className="whitespace-pre-line">{props.tripProgram}</p></div> : null}
+                {props.equipment ? <div><h3 className="font-bold uppercase">Matériel</h3><p className="whitespace-pre-line">{props.equipment}</p></div> : null}
+              </div>
+            ) : null}
+            <p className="text-[11px]">{props.budget}</p>
+            <div className="mt-auto grid grid-cols-3 gap-4 pt-4 text-[11px]">
+              {["Le Team Manager", "L'entraîneur principal", "La Direction sportive"].map((s) => (
+                <div key={s}><p className="font-semibold">{s}</p><p className="text-[9px] text-[#667]">Nom, date et signature</p><div className="mt-10 border-t border-dashed" /></div>
+              ))}
+            </div>
           </div>
-        ) : null}
-        <p className="text-[11px]">{props.budget}</p>
-        <div className="mt-auto grid grid-cols-3 gap-6 pt-4 text-[11px]">
-          {["Le Team Manager", "L'entraîneur principal", "La Direction sportive"].map((s) => (
-            <div key={s}><p className="font-semibold">{s}</p><p className="text-[9px] text-[#667]">Nom, date et signature</p><div className="mt-10 border-t border-dashed" /></div>
-          ))}
+          {kit ? (
+            <figure className="flex w-[30mm] shrink-0 self-end flex-col items-center rounded border border-[#cfd5e3] px-1 pb-1 pt-0.5 text-center">
+              <figcaption className="text-[9px] font-bold uppercase tracking-wide text-[#07162E]">Tenue du match</figcaption>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={kit.image} alt={`Tenue ${kit.label.toLowerCase()}`} className="h-[36mm] w-auto object-contain" />
+              <p className="text-[10px] font-semibold leading-tight">{kit.label}<br /><span className="font-normal text-[#556]">{kit.colors}</span></p>
+            </figure>
+          ) : null}
         </div>
         <DocFooter note="Délégation officielle — Yamoussoukro FC Féminin." compact />
       </div>

@@ -6,6 +6,7 @@ import { dayLong, dayOf, HOME_AWAY_LABELS, timeOf, WORKFLOW_LABELS } from "@/lib
 import { formatDateTime } from "@/lib/utils";
 import { PrintToolbar } from "@/components/phase2/print-toolbar";
 import { DocHeader } from "@/components/phase2/doc-header";
+import { isKit } from "@/lib/phase2/kits";
 import { DelegationSheet, type DelegationRow } from "@/components/phase2/delegation-sheet";
 
 export const metadata = { title: "Délégation officielle" };
@@ -49,6 +50,7 @@ export default async function PrintDelegation({ params }: PageProps<"/impression
         schedule={d.schedule}
         tripProgram={d.trip_program}
         equipment={d.equipment}
+        kit={isKit(d.kit) ? d.kit : null}
         budget={`Budget prévu : ${fcfa(d.budget_planned)} · Budget réel : ${fcfa(d.budget_actual)}`}
       />
     </>
