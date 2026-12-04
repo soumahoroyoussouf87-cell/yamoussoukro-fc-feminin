@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { activateCompetition, activateSeason, createCompetition, createSeason, inviteUser, resendInvitation, revokeRole, updateClub } from "@/app/(app)/administration/actions";
+import { activateCompetition, activateSeason, createAccessLink, createCompetition, createSeason, inviteUser, resendInvitation, revokeRole, updateClub } from "@/app/(app)/administration/actions";
 import type { FormState } from "@/app/(app)/effectif/actions";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
@@ -64,6 +64,40 @@ export function ResendInviteButton({ userId }: { userId: string }) {
       </Button>
       {res.error ? <span role="alert" className="max-w-64 text-xs text-danger">{res.error}</span> : null}
       {res.ok ? <span role="status" className="text-xs text-success">{res.ok}</span> : null}
+    </span>
+  );
+}
+
+export function AccessLinkButton({ userId }: { userId: string }) {
+  const [res, setRes] = useState<{ error?: string; link?: string }>({});
+  const [copied, setCopied] = useState(false);
+  const [pending, start] = useTransition();
+  const copy = async (link: string) => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+  if (res.link) {
+    const link = res.link;
+    return (
+      <span className="inline-flex w-full max-w-80 flex-col items-end gap-1 text-left">
+        <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} aria-label="Lien de connexion" className="h-8 w-full rounded-md border border-input bg-card px-2 text-xs" />
+        <span className="flex items-center gap-2">
+          <Button type="button" size="sm" onClick={() => copy(link)}>{copied ? "Lien copié ✓" : "Copier le lien"}</Button>
+        </span>
+        <span className="text-xs text-muted-foreground">À envoyer par WhatsApp. Valable 1 heure, une seule fois.</span>
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex flex-col items-end gap-1">
+      <Button type="button" size="sm" variant="secondary" disabled={pending} onClick={() => start(async () => { const r = await createAccessLink(userId); setRes(r); if (r.link) await copy(r.link); })}>
+        {pending ? "Création…" : "Lien de connexion"}
+      </Button>
+      {res.error ? <span role="alert" className="max-w-64 text-xs text-danger">{res.error}</span> : null}
     </span>
   );
 }

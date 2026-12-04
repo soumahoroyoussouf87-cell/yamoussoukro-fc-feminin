@@ -103,6 +103,36 @@ export async function resendInvitation(userId: string): Promise<{ error?: string
   return { ok: `Invitation renvoyée à ${email}.` };
 }
 
+/**
+ * Crée un lien personnel de connexion SANS envoyer d'e-mail, pour que
+ * l'administrateur le transmette lui-même (WhatsApp, SMS). Le lien mène à
+ * « Choisir votre mot de passe ». Usage unique, durée de validité courte.
+ * Le lien pointe vers /activer (page avec bouton) pour que les aperçus de
+ * liens des messageries ne consomment pas le jeton.
+ */
+export async function createAccessLink(userId: string): Promise<{ error?: string; link?: string }> {
+  const ctx = await requirePermission("users.manage");
+  if (!z.uuid().safeParse(userId).success) return { error: "Compte invalide." };
+  if (userId === ctx.userId) return { error: "Utilisez « Mot de passe oublié » pour votre propre compte." };
+
+  const supabase = await createClient();
+  const { data: grant } = await supabase.from("user_roles").select("id").eq("club_id", ctx.clubId).eq("user_id", userId).is("revoked_at", null).limit(1).maybeSingle();
+  if (!grant) return { error: "Ce compte n'a pas de rôle actif dans le club." };
+
+  const admin = createAdminClient();
+  const { data: u, error: uErr } = await admin.auth.admin.getUserById(userId);
+  if (uErr || !u.user?.email) return { error: "Compte introuvable." };
+  const type = u.user.email_confirmed_at ? "recovery" : "invite";
+  const { data, error } = await admin.auth.admin.generateLink({ type, email: u.user.email });
+  const tokenHash = data?.properties?.hashed_token;
+  if (error || !tokenHash) return { error: "Le lien n'a pas pu être créé. Réessayez." };
+
+  const url = new URL("/activer", env.siteUrl);
+  url.searchParams.set("token_hash", tokenHash);
+  url.searchParams.set("type", type);
+  return { link: url.toString() };
+}
+
 // ------------------------------------------------------------------ Paramètres
 export async function updateClub(_: FormState, formData: FormData): Promise<FormState> {
   const ctx = await requirePermission("settings.manage");
