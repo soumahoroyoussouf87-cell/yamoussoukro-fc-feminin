@@ -1,5 +1,5 @@
-import type { BilanData, CoachBilan, CompetitionBilan, MedicalBilan, PerformanceBilan, PlayersBilan, Review, TacticsBilan, VideoBilan } from "@/lib/reports/bilan-data";
-import type { BilanPeriod } from "@/lib/reports/bilan-domains";
+import type { BilanData, GeneralBilan, CoachBilan, CompetitionBilan, MedicalBilan, PerformanceBilan, PlayersBilan, Review, TacticsBilan, VideoBilan } from "@/lib/reports/bilan-data";
+import { DOMAIN_META, type BilanPeriod } from "@/lib/reports/bilan-domains";
 import { levelOf } from "@/lib/performance/engine";
 import { MOMENT_LABELS, RELATION_LABELS, SECTOR_LABELS } from "@/lib/performance/collective";
 import { ATTENDANCE_LABELS, HOME_AWAY_LABELS, INTENSITY_LABELS } from "@/lib/phase2/labels";
@@ -318,8 +318,52 @@ function Players({ x }: { x: PlayersBilan }) {
   );
 }
 
+function General({ x }: { x: GeneralBilan }) {
+  const c = x.competition;
+  const rows: [string, React.ReactNode][] = [];
+  if (c) {
+    const r = c.record;
+    rows.push(["Compétition", `${r.played} match(s) · ${r.won} V, ${r.drawn} N, ${r.lost} D · ${r.gf}-${r.ga} · ${r.points} pts${c.standing ? ` · ${c.standing.position}e sur ${c.standing.teams}` : ""}`]);
+    if (c.scorers[0]) rows.push(["Meilleure buteuse", `${c.scorers[0].p.name} (${c.scorers[0].s.goals})`]);
+  }
+  if (x.coach?.planning) rows.push(["Entraînement", `${x.coach.sessions.total} séance(s) · présence ${x.coach.attendance.rate == null ? "non renseignée" : `${f(x.coach.attendance.rate)} %`}`]);
+  if (x.performance?.indices) rows.push(["IPI moyen de l'effectif", x.performance.indices.ipi == null ? "Données insuffisantes" : `${f(x.performance.indices.ipi)} · ${levelOf(x.performance.indices.ipi)}`]);
+  if (x.tactics?.reference) rows.push(["IPC · IMP", `${x.tactics.team?.ipc == null ? "Données insuffisantes" : f(x.tactics.team.ipc)} · ${x.tactics.team?.imp == null ? "—" : `${f(x.tactics.team.imp)} %`}`]);
+  if (x.performance?.science) {
+    const s = x.performance.science;
+    rows.push(["Charge hebdomadaire moyenne", s.load.weeklyPerPlayer == null ? "Aucune charge saisie" : `${s.load.weeklyPerPlayer} UA par joueuse`]);
+    if (s.gps.records) rows.push(["GPS", `${s.gps.sessions} session(s) · ${f(s.gps.distance, " m")} en moyenne · Vmax ${f(s.gps.vmax, " km/h")}`]);
+  }
+  if (x.medical) rows.push(["Médical", `${x.medical.fresh} nouvelle(s) blessure(s) · ${x.medical.daysLost} jour(s) d'absence · ${x.medical.ongoing} en cours`]);
+  if (x.video) rows.push(["Analyse vidéo", `${x.video.videos} vidéo(s) · ${x.video.clips} séquence(s) · ${x.video.shared} partagée(s) aux joueuses`]);
+  return (
+    <>
+      <H>Chiffres clés</H>
+      {rows.length ? <KV rows={rows} /> : <Empty>Aucune donnée accessible.</Empty>}
+      <H>Synthèse par domaine</H>
+      <table className="mb-2">
+        <thead><tr><th style={{ width: "24%" }}>Bilan</th><th>Synthèse du staff</th></tr></thead>
+        <tbody>
+          {x.syntheses.map(({ domain, review }) => (
+            <tr key={domain}>
+              <th>{DOMAIN_META[domain].label}</th>
+              <td className="whitespace-pre-line">
+                {review?.summary ? review.summary : <span className="italic text-[#667]">Non commenté</span>}
+                {review?.priorities ? <><br /><b>Axes prioritaires :</b> {review.priorities}</> : null}
+                {review ? <span className="block text-[9px] text-[#667]">{review.status === "valide" ? `Validé le ${d(review.validated_at)}` : "Brouillon"}</span> : null}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-[10px] text-[#667]">Le détail de chaque domaine figure dans son bilan. Seuls les domaines auxquels votre rôle donne accès apparaissent.</p>
+    </>
+  );
+}
+
 export function BilanBody({ bilan }: { bilan: BilanData }) {
   switch (bilan.domain) {
+    case "general": return <General x={bilan.data} />;
     case "competition": return <Competition x={bilan.data} />;
     case "coach": return <Coach x={bilan.data} />;
     case "performance": return <Performance x={bilan.data} />;

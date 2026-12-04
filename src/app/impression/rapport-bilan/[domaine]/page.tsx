@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { getScope } from "@/lib/phase2/data";
 import { listReviews, loadBilan } from "@/lib/reports/bilan-data";
-import { BILAN_DOMAINS, bilanPeriods, canReadDomain, DOMAIN_META, isDomain, pickBilanPeriod } from "@/lib/reports/bilan-domains";
+import { BILAN_DOMAINS, bilanPeriods, canReadDomain, DOMAIN_META, domainTitle, isDomain, pickBilanPeriod } from "@/lib/reports/bilan-domains";
 import { PrintToolbar } from "@/components/phase2/print-toolbar";
 import { DocFooter, DocHeader } from "@/components/phase2/doc-header";
 import { BilanBody, periodReference, ReviewBlock } from "@/components/reports/bilan-document";
@@ -30,7 +30,7 @@ export default async function PrintBilan({ params, searchParams }: PageProps<"/i
       <div id="document" className="space-y-6 print:space-y-0">
         {bilans.map((b, i) => (
           <div key={b.domain} className="print-sheet" style={i ? { breakBefore: "page" } : undefined}>
-            <DocHeader title={DOMAIN_META[b.domain].title} subtitle={period.label} reference={periodReference(period)} />
+            <DocHeader title={domainTitle(b.domain, period)} subtitle={period.label} reference={periodReference(period)} />
             <BilanBody bilan={b} />
             <ReviewBlock review={reviews.get(b.domain)} />
             <DocFooter note={`${DOMAIN_META[b.domain].title} — Yamoussoukro FC Féminin.${b.domain === "medical" ? " Document confidentiel (secret médical)." : ""}`} />

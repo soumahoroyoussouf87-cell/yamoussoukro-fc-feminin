@@ -2,13 +2,14 @@
  * Rapports bilan : les 7 domaines, leurs droits et les périodes fixes.
  * Les mêmes règles de droits sont appliquées par la base (`app.can_report_domain`).
  */
-export const BILAN_DOMAINS = ["coach", "performance", "medical", "video", "competition", "tactique", "joueuses"] as const;
+export const BILAN_DOMAINS = ["general", "coach", "performance", "medical", "video", "competition", "tactique", "joueuses"] as const;
 export type BilanDomain = (typeof BILAN_DOMAINS)[number];
 
 export const DOMAIN_META: Record<BilanDomain, { label: string; title: string; description: string }> = {
+  general: { label: "Général", title: "Bilan général", description: "Vue d'ensemble de la saison (ou du mois choisi) : chiffres clés de chaque domaine et synthèses validées par le staff, sur un seul document." },
   coach: { label: "Coach", title: "Bilan du coach", description: "Séances, thèmes travaillés, présences, axes relevés après les matchs, plans de développement et tâches du staff." },
   performance: { label: "Performance", title: "Bilan performance", description: "IPI et dimensions, tests physiques, charges d'entraînement (sRPE), GPS et récupération." },
-  medical: { label: "Médical", title: "Bilan médical", description: "Blessures, jours d'absence, retours au jeu et disponibilités. Réservé au staff médical." },
+  medical: { label: "Médical", title: "Bilan médical", description: "Blessures, jours d'absence, retours au jeu et disponibilités. Rédigé par le staff médical, consultable par l'entraîneur principal." },
   video: { label: "Analyse vidéo", title: "Bilan analyse vidéo", description: "Vidéos, séquences codées par qualification et par moment, playlists et partages aux joueuses." },
   competition: { label: "Compétition", title: "Bilan compétition", description: "Résultats, buts, points, classement, buteuses, passeuses et temps de jeu." },
   tactique: { label: "Tactique", title: "Bilan tactique", description: "IPC, maîtrise du projet de jeu, moments, secteurs, systèmes utilisés et coups de pied arrêtés." },
@@ -20,7 +21,8 @@ type Perms = { has(p: string): boolean };
 export function canReadDomain(p: Perms, d: BilanDomain) {
   if (d !== "medical" && !p.has("reports.read")) return false;
   switch (d) {
-    case "medical": return p.has("medical.read");
+    case "medical": return p.has("medical.read") || p.has("medical.report.read");
+    case "general": return p.has("reports.read");
     case "coach": return p.has("reports.read");
     case "performance": return p.has("evaluations.read") || p.has("sportscience.read");
     case "video": return p.has("video.read");
@@ -65,6 +67,11 @@ export function bilanPeriods(season: { id: string; label: string; starts_on: str
 export function pickBilanPeriod(list: BilanPeriod[], key: string | string[] | undefined) {
   const k = Array.isArray(key) ? key[0] : key;
   return list.find((p) => p.key === k) ?? list[0];
+}
+
+/** Titre affiché : « Bilan général de la saison » / « Bilan général du mois ». */
+export function domainTitle(d: BilanDomain, p: { kind: "saison" | "mois" }) {
+  return d === "general" ? `Bilan général ${p.kind === "saison" ? "de la saison" : "du mois"}` : DOMAIN_META[d].title;
 }
 
 export const REVIEW_STATUS_LABELS = { brouillon: "Brouillon", valide: "Validé" } as const;

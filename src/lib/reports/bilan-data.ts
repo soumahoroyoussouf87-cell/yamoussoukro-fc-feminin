@@ -7,10 +7,9 @@ import { teamIndices } from "@/lib/performance/collective-data";
 import { DIMENSIONS, teamDimensionIndices } from "@/lib/performance/engine";
 import { computePlayerStats } from "@/lib/domain/player-stats";
 import { resultOf } from "@/lib/tactics/data";
-import { loadInjuries } from "@/lib/medical/data";
 import { loadLoadEntries } from "@/lib/sportscience/data";
 import { WELLNESS_FIELDS, wellnessFlag, type Injury } from "@/lib/medical/labels";
-import type { BilanDomain, BilanPeriod } from "./bilan-domains";
+import { BILAN_DOMAINS, canReadDomain, type BilanDomain, type BilanPeriod } from "./bilan-domains";
 
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -225,15 +224,17 @@ export async function loadPerformance(ctx: AccessContext, p: BilanPeriod) {
 export async function loadMedical(ctx: AccessContext, p: BilanPeriod) {
   const supabase = await createClient();
   const end = elapsedTo(p);
-  const [all, players, { data: avail }, { data: wellness }] = await Promise.all([
-    loadInjuries(ctx), listPlayerOptions(ctx),
+  const [{ data: injuries, error }, players, { data: avail }, { data: wellness }] = await Promise.all([
+    supabase.rpc("medical_report_injuries", { p_club: ctx.clubId }), listPlayerOptions(ctx),
     supabase.from("player_availability").select("player_id, status, reason, starts_on, ended_on").eq("club_id", ctx.clubId).neq("status", "disponible").lte("starts_on", p.to),
     supabase.from("wellness_records").select("player_id, sleep_hours, sleep_quality, fatigue, soreness, stress, mood").eq("club_id", ctx.clubId).gte("recorded_on", p.from).lte("recorded_on", p.to).limit(10000),
   ]);
+  if (error) throw new Error("Lecture du bilan médical impossible.");
+  const all = (injuries ?? []) as unknown as Pick<Injury, "id" | "player_id" | "occurred_on" | "context" | "mechanism" | "body_zone" | "side" | "phase" | "expected_return_on" | "returned_on">[];
   const name = new Map(players.map((x) => [x.id, x.name]));
   const inPeriod = all.filter((i) => i.occurred_on <= p.to && (i.returned_on == null || i.returned_on >= p.from));
   const fresh = inPeriod.filter((i) => i.occurred_on >= p.from);
-  const lost = (i: Injury) => (end < p.from ? 0 : overlapDays(i.occurred_on, i.returned_on ?? end, p.from, end));
+  const lost = (i: (typeof all)[number]) => (end < p.from ? 0 : overlapDays(i.occurred_on, i.returned_on ?? end, p.from, end));
   const rows = inPeriod.map((i) => ({ ...i, name: name.get(i.player_id) ?? "Joueuse", lostInPeriod: lost(i) })).sort((a, b) => a.occurred_on.localeCompare(b.occurred_on));
   const otherReasons = (avail ?? []).filter((a) => a.reason && a.reason !== "blessure" && (a.ended_on == null || a.ended_on >= p.from));
   const w = wellness ?? [];
@@ -325,6 +326,24 @@ export async function loadPlayers(ctx: AccessContext, p: BilanPeriod) {
   return { rows, missing, played: matches.filter((m) => m.result).length, attendanceShown: att != null, availabilityShown: avail != null, loadShown: sciOk };
 }
 
+// ----------------------------------------------------------------- Bilan général
+/** Chiffres clés de chaque domaine accessible + synthèses du staff des autres bilans de la même période. */
+export async function loadGeneral(ctx: AccessContext, p: BilanPeriod) {
+  const can = (d: BilanDomain) => canReadDomain(ctx.permissions, d);
+  const [competition, coach, performance, tactics, video, medical, reviews] = await Promise.all([
+    can("competition") ? loadCompetition(ctx, p) : null,
+    can("coach") ? loadCoach(ctx, p) : null,
+    can("performance") ? loadPerformance(ctx, p) : null,
+    can("tactique") ? loadTactics(ctx, p) : null,
+    can("video") ? loadVideo(ctx, p) : null,
+    can("medical") ? loadMedical(ctx, p) : null,
+    listReviews(ctx, p.key),
+  ]);
+  const syntheses = BILAN_DOMAINS.filter((d) => d !== "general" && can(d)).map((d) => ({ domain: d, review: reviews.get(d) ?? null }));
+  return { competition, coach, performance, tactics, video, medical, syntheses };
+}
+
+export type GeneralBilan = Awaited<ReturnType<typeof loadGeneral>>;
 export type CompetitionBilan = Awaited<ReturnType<typeof loadCompetition>>;
 export type CoachBilan = Awaited<ReturnType<typeof loadCoach>>;
 export type PerformanceBilan = Awaited<ReturnType<typeof loadPerformance>>;
@@ -334,11 +353,12 @@ export type TacticsBilan = Awaited<ReturnType<typeof loadTactics>>;
 export type PlayersBilan = Awaited<ReturnType<typeof loadPlayers>>;
 
 export type BilanData =
-  | { domain: "competition"; data: CompetitionBilan } | { domain: "coach"; data: CoachBilan } | { domain: "performance"; data: PerformanceBilan }
+  | { domain: "general"; data: GeneralBilan } | { domain: "competition"; data: CompetitionBilan } | { domain: "coach"; data: CoachBilan } | { domain: "performance"; data: PerformanceBilan }
   | { domain: "medical"; data: MedicalBilan } | { domain: "video"; data: VideoBilan } | { domain: "tactique"; data: TacticsBilan } | { domain: "joueuses"; data: PlayersBilan };
 
 export async function loadBilan(ctx: AccessContext, domain: BilanDomain, p: BilanPeriod): Promise<BilanData> {
   switch (domain) {
+    case "general": return { domain, data: await loadGeneral(ctx, p) };
     case "competition": return { domain, data: await loadCompetition(ctx, p) };
     case "coach": return { domain, data: await loadCoach(ctx, p) };
     case "performance": return { domain, data: await loadPerformance(ctx, p) };

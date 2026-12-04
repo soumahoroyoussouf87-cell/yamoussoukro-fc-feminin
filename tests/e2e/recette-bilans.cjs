@@ -56,10 +56,10 @@ const shot = async (page, name) => { await page.evaluate(() => window.scrollTo(0
     const coach = await login(browser, 'coach.test@yfc.test');
     await coach.getByRole('link', { name: 'Rapports bilan' }).first().click();
     await coach.waitForURL('**/rapports/bilans');
-    must(await coach.getByText('Réservé au staff médical (secret médical).').isVisible(), 'carte médicale non verrouillée');
-    must((await coach.getByRole('link', { name: 'Ouvrir et commenter' }).count()) === 6, '6 bilans ouverts attendus');
+    must((await coach.getByRole('link', { name: 'Ouvrir et commenter' }).count()) === 7, '7 bilans à commenter attendus');
+    must((await coach.getByRole('link', { name: 'Ouvrir', exact: true }).count()) === 1, 'bilan médical en lecture seule attendu');
     await shot(coach, '01-espace-rapports-bilan');
-    log('Espace Rapports bilan : 7 domaines, médical réservé, 6 ouverts à l\'entraîneur');
+    log('Espace Rapports bilan : bilan général + 7 domaines, 7 à commenter et le médical en lecture pour l\'entraîneur');
 
     const month = sql(`select to_char(current_date, 'YYYY-MM')`);
     await coach.goto(`${BASE}/rapports/bilans/competition`);
@@ -90,22 +90,38 @@ const shot = async (page, name) => { await page.evaluate(() => window.scrollTo(0
     }
     log('Bilans coach, performance, analyse vidéo, tactique et joueuses calculés');
 
+    await coach.goto(`${BASE}/rapports/bilans/general`);
+    const gen = await doc.textContent();
+    must(/Bilan général de la saison/.test(gen), 'titre du bilan général');
+    must(/Compétition3 match\(s\) · 2 V, 1 N, 0 D · 5-2 · 7 pts/.test(gen), 'chiffres clés compétition');
+    must(/Meilleure buteuseJoueuse11 Touré \(3\)/.test(gen), 'meilleure buteuse');
+    must(/CompétitionDeux victoires et un nul/.test(gen), 'synthèse compétition absente du bilan général');
+    must(/MédicalNon commenté/.test(gen), 'ligne médicale attendue pour l\'entraîneur principal');
+    await coach.fill('#r-summary', 'Saison réussie : invaincues, défense solide. Priorité : la finition.');
+    await coach.getByRole('button', { name: 'Valider le bilan' }).click();
+    await coach.getByText('Bilan validé.').waitFor();
+    await shot(coach, '08-bilan-general');
+    log('Bilan général de la saison : chiffres clés de chaque domaine, synthèses du staff reprises, commentaire validé');
+
     await coach.goto(`${BASE}/rapports/bilans/coach?periode=mois:${month}`);
     must(await coach.getByText(new RegExp(`Rapports bilan · .* ${month.slice(0, 4)}`)).isVisible(), 'période mensuelle absente');
     must(await coach.locator('#r-summary').inputValue() === '', 'commentaire mensuel devrait être vide');
     log('Période mensuelle : bilan indépendant de la saison');
 
-    await coach.goto(`${BASE}/rapports/bilans/medical`);
-    await coach.waitForURL('**/acces-refuse**');
-    log('Bilan médical refusé à l\'entraîneur (URL directe)');
+    const adj = await login(browser, 'adjoint.test@yfc.test');
+    await adj.goto(`${BASE}/rapports/bilans`);
+    must(await adj.getByText("Réservé au staff médical et à l'entraîneur principal.").isVisible(), 'carte médicale non verrouillée pour l\'adjoint');
+    await adj.goto(`${BASE}/rapports/bilans/medical`);
+    await adj.waitForURL('**/acces-refuse**');
+    log('Bilan médical refusé à l\'entraîneur adjoint (carte verrouillée, URL directe)');
 
     const season = sql(`select active_season_id from public.application_settings where club_id = '${CLUB}'`);
     await coach.goto(`${BASE}/impression/rapport-bilan/complet?periode=saison:${season}`);
     const titles = await coach.locator('.print-sheet h1').allTextContents();
-    must(titles.length === 6 && !titles.some((t) => /médical/i.test(t)), `bilan complet : ${titles.join(', ')}`);
+    must(titles.length === 8 && /Bilan général/.test(titles[0]), `bilan complet : ${titles.join(', ')}`);
     await coach.goto(`${BASE}/impression/rapport-bilan/competition?periode=saison:${season}`);
     await shot(coach, '04-impression-competition');
-    log('Impression : bilan complet de 6 pages sans le médical, document compétition prêt pour le PDF');
+    log('Impression : bilan complet de 8 pages (général en tête), document compétition prêt pour le PDF');
 
     // ------------------------------------------------------------ Staff médical
     const med = await login(browser, 'med.test@yfc.test');
@@ -125,11 +141,20 @@ const shot = async (page, name) => { await page.evaluate(() => window.scrollTo(0
     must(sql(`select count(*) from medical.audit_logs where table_name = 'report_reviews'`) === '1', 'journal médical absent');
     const coachId = sql(`select id from auth.users where email = 'coach.test@yfc.test'`);
     const seen = sql(`begin; set local role authenticated; set local request.jwt.claims = '{"sub":"${coachId}","role":"authenticated"}'; select count(*) from public.report_reviews; rollback;`);
-    must(seen === '1', `l'entraîneur voit ${seen} bilan(s) (attendu : 1, sans le médical)`);
+    must(seen === '3', `l'entraîneur voit ${seen} bilan(s) (attendu : 3, dont le médical)`);
+    await coach.goto(`${BASE}/rapports/bilans/medical`);
+    const cdoc = await coach.locator('.print-sheet').textContent();
+    must(/Nouvelles blessures2/.test(cdoc) && /Deux blessures sur la période/.test(cdoc), 'bilan médical incomplet pour l\'entraîneur');
+    must((await coach.locator('#r-summary').count()) === 0 && await coach.getByText('Lecture seule').isVisible(), 'formulaire visible pour l\'entraîneur');
+    await shot(coach, '07-bilan-medical-lecture-coach');
+    await coach.goto(`${BASE}/medical`);
+    await coach.waitForURL('**/acces-refuse**');
+    const notes = sql(`begin; set local role authenticated; set local request.jwt.claims = '{"sub":"${coachId}","role":"authenticated"}'; select count(*) from jsonb_array_elements(public.medical_report_injuries('${CLUB}')) e where e ? 'care_notes' or e ? 'steps'; rollback;`);
+    must(notes === '0', 'notes de soins exposées');
     let refused = false;
     try { sql(`begin; set local role authenticated; set local request.jwt.claims = '{"sub":"${coachId}","role":"authenticated"}'; insert into public.report_reviews (club_id, domain, period_key, period_label, period_from, period_to, summary) values ('${CLUB}', 'medical', 'mois:2026-01', 'Janvier 2026', '2026-01-01', '2026-01-31', 'x'); commit;`); } catch { refused = true; }
     must(refused, 'insertion médicale par l\'entraîneur acceptée');
-    log('Base : bilan médical invisible et non modifiable pour l\'entraîneur, journal médical séparé');
+    log('Entraîneur principal : bilan médical en lecture seule (sans notes de soins ni Suivi médical), modification refusée par la base ; journal médical séparé');
 
     // ------------------------------------------------------------ Communication : pas d'accès
     const comm = await login(browser, 'comm.test@yfc.test');
