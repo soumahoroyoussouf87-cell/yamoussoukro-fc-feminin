@@ -69,6 +69,40 @@ export async function revokeRole(userRoleId: string): Promise<{ error?: string }
   return error ? { error: error.message.includes("dernier administrateur") ? "Impossible de retirer le dernier administrateur." : "Révocation refusée." } : {};
 }
 
+/**
+ * Renvoie le lien d'activation à un compte qui ne s'est jamais connecté.
+ * - Compte jamais confirmé : nouvelle invitation (le lien précédent est remplacé).
+ * - Compte confirmé mais sans connexion : lien « définir le mot de passe ».
+ * Réservé aux comptes ayant un rôle actif dans le club de l'administrateur.
+ */
+export async function resendInvitation(userId: string): Promise<{ error?: string; ok?: string }> {
+  const ctx = await requirePermission("users.manage");
+  if (!z.uuid().safeParse(userId).success) return { error: "Compte invalide." };
+  if (userId === ctx.userId) return { error: "Vous êtes déjà connecté avec ce compte." };
+
+  const supabase = await createClient();
+  const { data: grant } = await supabase.from("user_roles").select("id").eq("club_id", ctx.clubId).eq("user_id", userId).is("revoked_at", null).limit(1).maybeSingle();
+  if (!grant) return { error: "Ce compte n'a pas de rôle actif dans le club." };
+
+  const admin = createAdminClient();
+  const { data, error } = await admin.auth.admin.getUserById(userId);
+  if (error || !data.user?.email) return { error: "Compte introuvable." };
+  const user = data.user;
+  const email = data.user.email;
+  if (user.last_sign_in_at) return { error: "Ce compte est déjà activé : la personne peut se connecter (ou utiliser « Mot de passe oublié »)." };
+
+  const redirectTo = `${env.siteUrl}/auth/confirm?next=/definir-mot-de-passe`;
+  const { error: sendErr } = user.email_confirmed_at
+    ? await admin.auth.resetPasswordForEmail(email, { redirectTo })
+    : await admin.auth.admin.inviteUserByEmail(email, { data: { full_name: user.user_metadata?.full_name }, redirectTo });
+
+  if (sendErr) {
+    const limited = sendErr.status === 429 || /rate|limit|seconds/i.test(sendErr.message);
+    return { error: limited ? "Limite d'envoi d'e-mails atteinte. Réessayez dans une heure." : "L'e-mail n'a pas pu être envoyé. Réessayez plus tard." };
+  }
+  return { ok: `Invitation renvoyée à ${email}.` };
+}
+
 // ------------------------------------------------------------------ Paramètres
 export async function updateClub(_: FormState, formData: FormData): Promise<FormState> {
   const ctx = await requirePermission("settings.manage");
