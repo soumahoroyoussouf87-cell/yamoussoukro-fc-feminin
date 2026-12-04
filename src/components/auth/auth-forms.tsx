@@ -1,12 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { requestPasswordReset, setPassword, signIn, type AuthState } from "@/app/connexion/actions";
 import { Button } from "@/components/ui/button";
 
 const input =
   "h-11 w-full rounded-md border border-white/15 bg-white/5 px-3 text-sm text-white placeholder:text-white/40 focus-visible:outline-2 focus-visible:outline-fuchsia";
+
+/** Champ mot de passe avec bouton œil pour afficher / masquer la saisie. */
+function PasswordInput(props: Omit<React.ComponentProps<"input">, "type" | "className">) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <span className="relative block">
+      <input {...props} className={`${input} pr-11`} type={visible ? "text" : "password"} />
+      <button
+        type="button"
+        onClick={() => setVisible((v) => !v)}
+        aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+        aria-pressed={visible}
+        title={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+        className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-md text-white/60 hover:text-white focus-visible:outline-2 focus-visible:outline-fuchsia"
+      >
+        {visible ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
+      </button>
+    </span>
+  );
+}
 
 function Feedback({ state }: { state: AuthState }) {
   if (state.error) return <p role="alert" className="rounded-md bg-red-500/15 px-3 py-2 text-sm text-red-200">{state.error}</p>;
@@ -32,7 +53,7 @@ export function SignInForm({ suite, linkError }: { suite?: string; linkError?: b
       </label>
       <label className="flex flex-col gap-1.5 text-sm">
         Mot de passe
-        <input className={input} type="password" name="password" autoComplete="current-password" required />
+        <PasswordInput name="password" autoComplete="current-password" required />
       </label>
       <Feedback state={state} />
       <Button type="submit" size="lg" disabled={pending}>{pending ? "Connexion…" : "Se connecter"}</Button>
@@ -67,11 +88,11 @@ export function SetPasswordForm() {
     <form action={action} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1.5 text-sm">
         Nouveau mot de passe
-        <input className={input} type="password" name="password" autoComplete="new-password" required minLength={10} />
+        <PasswordInput name="password" autoComplete="new-password" required minLength={10} />
       </label>
       <label className="flex flex-col gap-1.5 text-sm">
         Confirmer le mot de passe
-        <input className={input} type="password" name="confirm" autoComplete="new-password" required />
+        <PasswordInput name="confirm" autoComplete="new-password" required />
       </label>
       <p className="text-xs text-white/60">10 caractères minimum, avec majuscule, minuscule et chiffre.</p>
       <Feedback state={state} />
