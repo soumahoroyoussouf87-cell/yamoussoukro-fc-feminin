@@ -135,5 +135,9 @@ Fonctions : `app.set_updated_by()`, `app.guard_same_club()` (phase, schéma et t
 - `wellness_records` : politiques supplémentaires pour la joueuse reliée (lecture de ses réponses, saisie et correction pour aujourd'hui ou hier, fuseau Africa/Abidjan).
 - `app.require_player()` et fonctions `public.player_physical_results`, `player_load(date)`, `player_recent_sessions`, `player_set_session_rpe(uuid, smallint)`, `player_development`, `player_videos`, `player_convocations` (`security definer`, données de la joueuse connectée uniquement, colonnes choisies : ni constat, ni analyse, ni interprétation, ni commentaire confidentiel).
 
+## Rapports bilan (migration 023)
+- `report_reviews` : commentaire du staff par domaine (`coach`, `performance`, `medical`, `video`, `competition`, `tactique`, `joueuses`) et période fixe (`saison:<id>` ou `mois:AAAA-MM`), unique par club. Synthèse, points forts, axes prioritaires, statut `brouillon` / `valide` (auteur et date de validation posés par la base). Les chiffres ne sont pas stockés : ils sont recalculés à l'affichage.
+- `app.can_report_domain(club, domaine, écriture)` : droits par domaine utilisés par la RLS. Journal : `medical.audit_logs` pour le domaine médical, `public.audit_logs` sinon.
+
 ## Tables prévues (phases 3 à 6)
 Conformément au §45 du cahier des charges : planification, compétition complète (`match_squads`, `lineups` avec statut de workflow et historique, `match_events`, `delegations`…), tactique (`game_models`, `game_model_versions`…), performance (`evaluation_frameworks`, `framework_versions`, `position_criteria_weights`, `evaluation_scores`, `evaluation_evidence`, `performance_snapshots`…), vidéo (`videos`, `video_clips`, `clip_players`, `video_access_grants`…), développement, sport science, schéma `medical` séparé, `approval_workflows` / `approval_history`, `ai_reports` / `ai_report_sources`.

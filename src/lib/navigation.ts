@@ -146,6 +146,7 @@ export const NAVIGATION: NavSection[] = [
   {
     title: "Rapports",
     items: [
+      { label: "Rapports bilan", icon: ClipboardCheck, href: "/rapports/bilans", phase: 3, permission: "reports.read" },
       { label: "Rapports individuels", icon: FileText, href: "/rapports/performance#individuels", phase: 3, permission: "evaluations.read" },
       { label: "Rapports sectoriels", icon: FileText, href: "/rapports/performance#collectifs", phase: 3, permission: "evaluations.read" },
       { label: "Rapports collectifs", icon: FileText, href: "/rapports/performance#collectifs", phase: 3, permission: "evaluations.read" },

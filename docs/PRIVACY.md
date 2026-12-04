@@ -12,6 +12,7 @@ Cadre : loi ivoirienne n° 2013-450 relative à la protection des données à ca
 | Récupération (Phase 5) | sommeil, fatigue, courbatures, stress, humeur (facultatif) | staff technique et médical (`sportscience.*`, `medical.*`), hors journal général | saison + 2 ans |
 | Vidéo (Phase 4) | séquences | staff ; joueuse : uniquement les séquences que le staff lui a partagées (fait observé, sans interprétation) | saison + archivage décidé par le club |
 | Espace joueuse (Phase 5) | son RPE, sa récupération, sa charge, ses tests validés, ses convocations publiées, son plan partagé | la joueuse elle-même (ses données seulement, par fonctions `public.player_*`) ; le staff autorisé | selon la donnée d'origine |
+| Rapports bilan | commentaires du staff par domaine et période | selon le domaine ; bilan médical : staff médical seul (journal médical séparé) | saison + archivage décidé par le club |
 | Journal d'audit | actions | admin, direction | 3 ans |
 
 Principes : minimisation (données physiologiques facultatives et justifiées), consentement au droit à l'image et autorisation parentale pour les mineures (stockés comme documents), droits d'accès et de rectification exercés auprès de l'administrateur, export possible, aucune donnée médicale ou personnelle sensible transmise à un service d'IA sans autorisation et garanties (Phase 6), aucun stockage hors connexion des données confidentielles.

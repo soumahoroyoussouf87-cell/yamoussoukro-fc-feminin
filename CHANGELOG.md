@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## [0.17.0] — 2026-12-04 — Rapports bilan
+
+### Ajouté
+- Espace **Rapports › Rapports bilan** : un bilan par domaine (coach, performance, médical, analyse vidéo, compétition, tactique, joueuses), pour la saison active ou pour un mois. Les chiffres sont calculés à l'affichage à partir des données déjà saisies (matchs, compositions, événements, séances, présences, évaluations, tests, charges sRPE, GPS, récupération, blessures, vidéo, CPA).
+- Commentaire du staff par bilan (synthèse, points forts, axes prioritaires), en brouillon puis validé (date et auteur imprimés), table `report_reviews` (migration 023).
+- Impression / PDF / PNG de chaque bilan et « Bilan complet » (un domaine par page, seulement ceux auxquels on a accès).
+- Droits par domaine appliqués par la base (`app.can_report_domain`) : bilan médical lu et rédigé par le staff médical seul, journalisé dans `medical.audit_logs` ; les autres bilans demandent « reports.read » (et « reports.write » pour rédiger) plus le droit du domaine.
+- Recette `tests/e2e/recette-bilans.cjs` (11 étapes) et jeu de données local `tests/e2e/fixtures/bilans-setup.sql`.
+
 ## [0.16.1] — 2026-11-29 — Registre des licences
 
 ### Ajouté
