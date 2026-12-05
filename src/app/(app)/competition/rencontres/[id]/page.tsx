@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, Circle, Printer } from "lucide-react";
+import { CheckCircle2, Circle, FileText, Printer } from "lucide-react";
 import { can, requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getMatch } from "@/lib/phase2/data";
@@ -47,6 +47,13 @@ export default async function MatchCenterPage({ params, searchParams }: PageProp
   return (
     <>
       {sp.ok ? <Notice>Rencontre enregistrée.</Notice> : null}
+      <Card className="mb-3 border-fuchsia/40">
+        <CardHeader className="flex-row flex-wrap items-center gap-3">
+          <FileText className="size-6 shrink-0 text-fuchsia" aria-hidden />
+          <div className="flex-1"><CardTitle className="text-base">Rapport complet du match</CardTitle><CardDescription>Tout le dossier réuni dans un seul document : fiche du match, avant-match, composition, statistiques, chronologie, charge, après-match. À imprimer, enregistrer en PDF ou exporter en JPEG.</CardDescription></div>
+          <Button asChild><Link href={`/impression/rapport-match/${id}`} target="_blank"><Printer />Ouvrir le rapport complet</Link></Button>
+        </CardHeader>
+      </Card>
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         <Step done={!!(m.objectives || m.game_plan)} title="Dossier d'avant-match" href={`${base}/modifier`} action="Ouvrir le dossier">
           {m.objectives || m.game_plan ? "Objectifs et plan de jeu renseignés." : "Objectifs, plan de jeu, causerie, rendez-vous et logistique."}

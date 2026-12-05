@@ -1,4 +1,7 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Printer } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { can, requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getMatch, listPlayerOptions } from "@/lib/phase2/data";
@@ -27,6 +30,10 @@ export default async function ReportPage({ params }: PageProps<"/competition/ren
     : computePlayerStats([], events ?? []);
   const rows = players.map((p) => ({ p, s: stats.get(p.id) })).filter((r) => r.s);
   return (
+    <>
+    <div className="mb-3 flex justify-end">
+      <Button asChild><Link href={`/impression/rapport-match/${id}`} target="_blank"><Printer />Rapport complet du match</Link></Button>
+    </div>
     <div className="grid gap-4 xl:grid-cols-[1fr_1fr]">
       {can(ctx, "matches.write") ? (
         <AutoForm action={saveResult.bind(null, id)} submitLabel="Enregistrer" columns={3}
@@ -68,5 +75,6 @@ export default async function ReportPage({ params }: PageProps<"/competition/ren
         </CardContent>
       </Card>
     </div>
+    </>
   );
 }
