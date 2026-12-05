@@ -9,6 +9,7 @@ import { resultOf } from "@/lib/tactics/data";
 import { PrintToolbar } from "@/components/phase2/print-toolbar";
 import { DocFooter, DocHeader } from "@/components/phase2/doc-header";
 import { TeamLogo } from "@/components/phase2/team-logo";
+import { EventIcon } from "@/components/phase2/event-icon";
 import { H } from "@/components/reports/section-title";
 
 export const metadata = { title: "Rapport complet du match" };
@@ -91,9 +92,9 @@ export default async function FullMatchReport({ params }: PageProps<"/impression
         <td>{pos ?? byId.get(pid)?.positionLabel ?? ""}</td>
         <td>{role}</td>
         <td className="text-center">{s?.played ? s.minutes : "—"}</td>
-        <td className="text-center">{s?.goals || ""}</td>
+        <td className="text-center whitespace-nowrap">{s?.goals ? <span className="inline-flex items-center gap-0.5">{s.goals}<EventIcon type="but" size={13} title="But" /></span> : ""}</td>
         <td className="text-center">{s?.assists || ""}</td>
-        <td className="text-center">{"🟨".repeat(s?.yellow ?? 0)}{"🟥".repeat(s?.red ?? 0)}</td>
+        <td className="text-center">{Array.from({ length: s?.yellow ?? 0 }, (_, i) => <EventIcon key={`j${i}`} type="carton_jaune" size={14} title="Carton jaune" />)}{Array.from({ length: s?.red ?? 0 }, (_, i) => <EventIcon key={`r${i}`} type="carton_rouge" size={14} title="Carton rouge" />)}</td>
         {sport ? <><td className="text-center">{r?.rpe ?? ""}</td><td className="text-center">{r ? num(r.srpe) : ""}</td></> : null}
       </tr>
     );
@@ -124,7 +125,7 @@ export default async function FullMatchReport({ params }: PageProps<"/impression
             <span className="font-display text-sm font-bold uppercase">{right.name}</span>
           </div>
         </div>
-        {scorers.length ? <p className="mb-1 text-center text-xs"><strong>Buts YFC :</strong> {scorers.join(" · ")}</p> : null}
+        {scorers.length ? <p className="mb-1 flex items-center justify-center gap-1.5 text-xs"><EventIcon type="but" size={15} title="But" /><strong>Buts YFC :</strong> {scorers.join(" · ")}</p> : null}
         {played && list.length > 0 && (sc.us !== us || sc.them !== them) ? <p className="mb-1 text-center text-[10px] text-[#a0003f]">Attention : le score enregistré ({us}-{them}) diffère des événements saisis ({sc.us}-{sc.them}).</p> : null}
 
         <H>Fiche du match</H>
@@ -161,12 +162,12 @@ export default async function FullMatchReport({ params }: PageProps<"/impression
             </tbody>
           </table>
         )}
-        <div className="mt-1 flex flex-wrap gap-x-5 text-xs">
-          <span><strong>Buts :</strong> {us}</span><span><strong>Encaissés :</strong> {them}</span>
-          <span><strong>Cartons :</strong> {count("carton_jaune")} jaune(s), {count("carton_rouge")} rouge(s)</span>
-          <span><strong>Remplacements :</strong> {count("remplacement")}</span>
-          {count("penalty_manque") ? <span><strong>Penalties manqués :</strong> {count("penalty_manque")}</span> : null}
-          {count("blessure") ? <span><strong>Blessures :</strong> {count("blessure")}</span> : null}
+        <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs">
+          <span className="inline-flex items-center gap-1"><EventIcon type="but" size={13} /><strong>Buts :</strong> {us}</span><span className="inline-flex items-center gap-1"><EventIcon type="but_adverse" size={13} /><strong>Encaissés :</strong> {them}</span>
+          <span className="inline-flex items-center gap-1"><EventIcon type="carton_jaune" size={13} /><strong>Cartons :</strong> {count("carton_jaune")} jaune(s), {count("carton_rouge")} rouge(s)</span>
+          <span className="inline-flex items-center gap-1"><EventIcon type="remplacement" size={13} /><strong>Remplacements :</strong> {count("remplacement")}</span>
+          {count("penalty_manque") ? <span className="inline-flex items-center gap-1"><EventIcon type="penalty_manque" size={13} /><strong>Penalties manqués :</strong> {count("penalty_manque")}</span> : null}
+          {count("blessure") ? <span className="inline-flex items-center gap-1"><EventIcon type="blessure" size={13} /><strong>Blessures :</strong> {count("blessure")}</span> : null}
           {sport && (rpe ?? []).length ? <span><strong>Charge :</strong> RPE moyen {num(avg((rpe ?? []).map((r) => r.rpe)), 1)} · sRPE total {num((rpe ?? []).reduce((a, r) => a + (r.srpe ?? 0), 0))} UA</span> : null}
           {sport && !(rpe ?? []).length && played ? <span className="text-[#889]">RPE du match non saisi (Sport science › RPE).</span> : null}
         </div>
@@ -174,13 +175,13 @@ export default async function FullMatchReport({ params }: PageProps<"/impression
         <H>Chronologie du match</H>
         {list.length === 0 ? <p className="text-sm">Aucun événement saisi.</p> : (
           <table>
-            <thead><tr><th style={{ width: 52 }}>Min.</th><th style={{ width: 110 }}>Période</th><th style={{ width: 150 }}>Événement</th><th>Détail</th></tr></thead>
+            <thead><tr><th style={{ width: 52 }}>Min.</th><th style={{ width: 110 }}>Période</th><th style={{ width: 190 }}>Événement</th><th>Détail</th></tr></thead>
             <tbody>
               {list.map((e) => (
                 <tr key={e.id}>
                   <td className="font-bold">{e.minute}&apos;{e.added_minute ? `+${e.added_minute}` : ""}</td>
                   <td>{PERIOD_LABELS[e.period]}</td>
-                  <td>{MATCH_EVENT_LABELS[e.type]}</td>
+                  <td><span className="inline-flex items-center gap-1.5"><EventIcon type={e.type} size={18} title={MATCH_EVENT_LABELS[e.type]} />{MATCH_EVENT_LABELS[e.type]}</span></td>
                   <td>
                     {e.type === "remplacement" ? <>Sortie : {nm(e.player_id) || "?"} · Entrée : {nm(e.related_player_id) || "?"}</> : <>{nm(e.player_id)}{e.type === "but" && e.related_player_id ? ` (passe : ${nm(e.related_player_id)})` : ""}</>}
                     {e.note ? <span className="block text-[10px] text-[#556]">{e.note}</span> : null}

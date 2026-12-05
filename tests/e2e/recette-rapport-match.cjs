@@ -52,6 +52,7 @@ const log = (...a) => console.log(`✔ ${String(++n).padStart(2, '0')}`, ...a);
     await report.getByText(t, { exact: false }).first().waitFor({ timeout: 10000 });
   }
   await report.screenshot({ path: `${shots}/02-rapport-complet.png`, fullPage: true });
+  if ((await report.locator("svg[role=img]").count()) < 10) throw new Error("icônes des événements absentes");
   log('rapport complet : toutes les sections présentes');
 
   const [dl] = await Promise.all([report.waitForEvent('download'), report.getByRole('button', { name: 'Exporter en JPEG' }).click()]);
@@ -61,6 +62,9 @@ const log = (...a) => console.log(`✔ ${String(++n).padStart(2, '0')}`, ...a);
   await report.pdf({ path: `${shots}/04-impression.pdf`, format: 'A4', printBackground: true });
   log('impression PDF A4');
 
+  await coach.goto(`${BASE}/competition/rencontres/${matchId}/direct`);
+  await coach.getByText('Chronologie').first().waitFor();
+  await coach.screenshot({ path: `${shots}/06-pendant-le-match.png`, fullPage: true });
   await coach.goto(`${BASE}/competition/rencontres/${matchId}/rapport`);
   await coach.getByRole('link', { name: 'Rapport complet du match' }).waitFor();
   await coach.goto(`${BASE}/rapports/matchs`);
