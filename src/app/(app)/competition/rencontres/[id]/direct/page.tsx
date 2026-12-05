@@ -8,6 +8,7 @@ import { MATCH_EVENT_LABELS, PERIOD_LABELS } from "@/lib/phase2/labels";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AutoForm } from "@/components/phase2/auto-form";
+import { EventIcon } from "@/components/phase2/event-icon";
 import { ActionButton } from "@/components/phase2/action-button";
 import { addMatchEvent, applyEventScore, deleteMatchEvent } from "../../../actions";
 
@@ -54,7 +55,7 @@ export default async function LivePage({ params }: PageProps<"/competition/renco
                   <li key={e.id} className="flex items-start gap-3 rounded-md border p-2 text-sm">
                     <span className="w-16 shrink-0 font-display text-lg font-bold tabular-nums">{e.minute}&apos;{e.added_minute ? `+${e.added_minute}` : ""}</span>
                     <div className="flex-1">
-                      <Badge variant={TONE[e.type] ?? "outline"}>{MATCH_EVENT_LABELS[e.type]}</Badge> <span className="text-xs text-muted-foreground">{PERIOD_LABELS[e.period]}</span>
+                      <EventIcon type={e.type} size={20} title={MATCH_EVENT_LABELS[e.type]} /> <Badge variant={TONE[e.type] ?? "outline"}>{MATCH_EVENT_LABELS[e.type]}</Badge> <span className="text-xs text-muted-foreground">{PERIOD_LABELS[e.period]}</span>
                       <p>
                         {e.type === "remplacement" ? <>Sortie : {p?.name ?? "?"} · Entrée : {r?.name ?? "?"}</> : <>{p?.name ?? ""}{e.type === "but" && r ? <span className="text-muted-foreground"> (passe : {r.name})</span> : null}</>}
                       </p>

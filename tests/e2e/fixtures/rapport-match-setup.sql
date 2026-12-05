@@ -26,7 +26,10 @@ begin
   insert into public.match_events (club_id, match_id, period, minute, added_minute, type, player_id, related_player_id, note) values
     (c, m, '1MT', 23, null, 'but', ids[10], ids[9], 'Frappe croisée après un centre en retrait'),
     (c, m, '1MT', 38, null, 'carton_jaune', ids[6], null, null),
+    (c, m, '1MT', 41, null, 'penalty_manque', ids[10], null, 'Arrêté par la gardienne'),
+    (c, m, '2MT', 50, null, 'changement_tactique', null, null, 'Passage en 4-4-2'),
     (c, m, '2MT', 55, null, 'but_adverse', null, null, 'Tête au second poteau'),
+    (c, m, '2MT', 60, null, 'blessure', ids[8], null, 'Choc à la cheville'),
     (c, m, '2MT', 62, null, 'remplacement', ids[8], ids[16], null),
     (c, m, '2MT', 70, null, 'remplacement', ids[11], ids[17], null),
     (c, m, '2MT', 78, null, 'but', ids[16], ids[2], null),
