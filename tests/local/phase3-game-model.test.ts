@@ -50,6 +50,10 @@ describe("Projet de jeu du cahier des charges (§9)", () => {
     expect(await tryAs(db, u.coach, `select public.publish_game_model_version($1)`, [v2])).toMatch(/total 130/);
     await as(db, u.coach, `update public.game_moments set weight = 10 where version_id = $1 and code = 'cpa'`, [v2]);
     await as(db, u.coach, `update public.game_principles set label = 'Sortir proprement de derrière' where version_id = $1 and sort_order = 1`, [v2]);
+    // Régression (migration 026) : l'ajout d'un sous-principe échouait sur new.exercise_id.
+    await as(db, u.coach, `insert into public.game_subprinciples (club_id, version_id, principle_id, label)
+      select club_id, version_id, id, 'Les deux sentinelles se décalent' from public.game_principles where version_id = $1 and sort_order = 1 limit 1`, [v2]);
+    expect(await as(db, u.coach, `select id from public.game_subprinciples where version_id = $1`, [v2])).toHaveLength(1);
     await as(db, u.coach, `select public.publish_game_model_version($1)`, [v2]);
     const s = await db.query<{ id: string; status: string }>(`select id, status from public.game_model_versions where id in ($1, $2)`, [v1, v2]);
     expect(Object.fromEntries(s.rows.map((r) => [r.id, r.status]))).toEqual({ [v1]: "archive", [v2]: "publie" });
