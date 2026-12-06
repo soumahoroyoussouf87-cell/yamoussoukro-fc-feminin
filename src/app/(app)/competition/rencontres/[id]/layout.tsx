@@ -41,6 +41,7 @@ export default async function MatchLayout({ children, params }: LayoutProps<"/co
         { href: `${base}/convocations`, label: "Convocation" },
         { href: `${base}/onze`, label: "Onze de départ" },
         { href: `${base}/delegation`, label: "Délégation" },
+        { href: `${base}/feuille-de-route`, label: "Feuille de route" },
         { href: `${base}/direct`, label: "Pendant le match" },
         { href: `${base}/rapport`, label: "Après-match" },
       ]} />

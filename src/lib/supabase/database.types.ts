@@ -1324,6 +1324,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"match_roadmap_items": {
+                  Row: {
+                    "club_id": string,"color": string | null,"created_at": string,"description": string | null,"icon": string,"id": string,"label": string,"location": string | null,"position": number,"roadmap_id": string,"time": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id": string,"color"?: string | null,"created_at"?: string,"description"?: string | null,"icon"?: string,"id"?: string,"label": string,"location"?: string | null,"position": number,"roadmap_id": string,"time": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "club_id"?: string,"color"?: string | null,"created_at"?: string,"description"?: string | null,"icon"?: string,"id"?: string,"label"?: string,"location"?: string | null,"position"?: number,"roadmap_id"?: string,"time"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "match_roadmap_items_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_roadmap_items_roadmap_id_fkey"
+      columns: ["roadmap_id"]
+isOneToOne: false
+      referencedRelation: "match_roadmaps"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"match_roadmaps": {
+                  Row: {
+                    "club_id": string,"created_at": string,"created_by": string | null,"design": NonNullable<Json>,"id": string,"info": NonNullable<Json>,"match_id": string | null,"status": string,"thumbnail": string | null,"title": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id": string,"created_at"?: string,"created_by"?: string | null,"design"?: NonNullable<Json>,"id"?: string,"info"?: NonNullable<Json>,"match_id"?: string | null,"status"?: string,"thumbnail"?: string | null,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "club_id"?: string,"created_at"?: string,"created_by"?: string | null,"design"?: NonNullable<Json>,"id"?: string,"info"?: NonNullable<Json>,"match_id"?: string | null,"status"?: string,"thumbnail"?: string | null,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "match_roadmaps_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_roadmaps_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"match_squad_players": {
                   Row: {
                     "club_id": string,"confidential_comment": string | null,"created_at": string,"id": string,"player_id": string,"shirt_number": number | null,"squad_id": string,"status": Database["public"]['Enums']["squad_player_status"],"updated_at": string
@@ -2014,6 +2066,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "report_reviews_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"roadmap_media": {
+                  Row: {
+                    "club_id": string,"created_at": string,"created_by": string | null,"height": number | null,"id": string,"kind": string,"label": string,"storage_path": string,"width": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id": string,"created_at"?: string,"created_by"?: string | null,"height"?: number | null,"id"?: string,"kind": string,"label": string,"storage_path": string,"width"?: number | null
+                  }
+                  Update: {
+                    "club_id"?: string,"created_at"?: string,"created_by"?: string | null,"height"?: number | null,"id"?: string,"kind"?: string,"label"?: string,"storage_path"?: string,"width"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "roadmap_media_club_id_fkey"
       columns: ["club_id"]
 isOneToOne: false
       referencedRelation: "clubs"
@@ -2902,6 +2974,9 @@ isOneToOne: false
                            },
 "publish_game_model_version":
 { Args: { "p_version": string }; Returns: undefined
+                           },
+"save_match_roadmap":
+{ Args: { "p_design": Json,"p_info": Json,"p_items": Json,"p_roadmap": string,"p_thumbnail"?: string,"p_title": string }; Returns: string
                            },
 "squad_confidential_comments":
 { Args: { "p_squad": string }; Returns: {
