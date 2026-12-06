@@ -10,6 +10,8 @@ import { PrintToolbar } from "@/components/phase2/print-toolbar";
 import { DocFooter, DocHeader } from "@/components/phase2/doc-header";
 import { TeamLogo } from "@/components/phase2/team-logo";
 import { EventIcon } from "@/components/phase2/event-icon";
+import { VideoQr } from "@/components/phase2/video-qr";
+import { eventVideoUrl } from "@/lib/phase2/event-video";
 import { H } from "@/components/reports/section-title";
 
 export const metadata = { title: "Rapport complet du match" };
@@ -43,7 +45,7 @@ export default async function FullMatchReport({ params }: PageProps<"/impression
   const [{ data: squad }, { data: lineups }, { data: events }, { data: delegation }, players, { data: rpe }, { data: gps }, { data: coll }, { data: videos }] = await Promise.all([
     supabase.from("match_squads").select("status, size_limit, match_squad_players(player_id, status, shirt_number)").eq("match_id", id).maybeSingle(),
     supabase.from("lineups").select("id, label, system, status, instructions, lineup_players(player_id, slot, position_label, is_captain, sort_order)").eq("match_id", id),
-    supabase.from("match_events").select("id, match_id, type, period, minute, added_minute, player_id, related_player_id, note").eq("match_id", id),
+    supabase.from("match_events").select("id, match_id, type, period, minute, added_minute, player_id, related_player_id, note, video_url, clip:video_clips(start_s, video:videos(external_id))").eq("match_id", id),
     supabase.from("delegations").select("status, kit, head:staff_members!delegations_head_staff_id_fkey(first_name, last_name), delegation_members(id, member_group)").eq("match_id", id).maybeSingle(),
     listPlayerOptions(ctx),
     sport ? supabase.from("rpe_records").select("player_id, minutes, rpe, srpe").eq("match_id", id) : none,
@@ -60,6 +62,7 @@ export default async function FullMatchReport({ params }: PageProps<"/impression
   const lp = [...(official?.lineup_players ?? [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
   const starters = lp.filter((p) => p.slot === "titulaire");
   const bench = lp.filter((p) => p.slot === "remplacante");
+  const hasVideo = (events ?? []).some((e) => eventVideoUrl(e));
   const list = [...(events ?? [])].sort((a, b) => PERIOD_ORDER.indexOf(a.period) - PERIOD_ORDER.indexOf(b.period) || a.minute - b.minute || (a.added_minute ?? 0) - (b.added_minute ?? 0));
   const stats = computePlayerStats(official ? [{ match_id: id, duration: m.duration_min, starters: starters.map((p) => p.player_id), substitutes: bench.map((p) => p.player_id) }] : [], list);
   const sc = scoreFromEvents(list);
@@ -175,7 +178,7 @@ export default async function FullMatchReport({ params }: PageProps<"/impression
         <H>Chronologie du match</H>
         {list.length === 0 ? <p className="text-sm">Aucun événement saisi.</p> : (
           <table>
-            <thead><tr><th style={{ width: 52 }}>Min.</th><th style={{ width: 110 }}>Période</th><th style={{ width: 190 }}>Événement</th><th>Détail</th></tr></thead>
+            <thead><tr><th style={{ width: 52 }}>Min.</th><th style={{ width: 110 }}>Période</th><th style={{ width: 190 }}>Événement</th><th>Détail</th>{hasVideo ? <th style={{ width: 130 }}>Vidéo</th> : null}</tr></thead>
             <tbody>
               {list.map((e) => (
                 <tr key={e.id}>
@@ -186,6 +189,7 @@ export default async function FullMatchReport({ params }: PageProps<"/impression
                     {e.type === "remplacement" ? <>Sortie : {nm(e.player_id) || "?"} · Entrée : {nm(e.related_player_id) || "?"}</> : <>{nm(e.player_id)}{e.type === "but" && e.related_player_id ? ` (passe : ${nm(e.related_player_id)})` : ""}</>}
                     {e.note ? <span className="block text-[10px] text-[#556]">{e.note}</span> : null}
                   </td>
+                  {hasVideo ? <td className="text-center">{(() => { const url = eventVideoUrl(e); return url ? <VideoQr url={url} label={["but", "csc_pour"].includes(e.type) ? "Vidéo du but" : "Vidéo"} size={52} /> : null; })()}</td> : null}
                 </tr>
               ))}
             </tbody>
