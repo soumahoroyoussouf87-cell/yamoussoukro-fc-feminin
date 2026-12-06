@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## [0.18.0] — 2026-12-06 — Studio « Feuille de route » (Avant-match)
+
+### Ajouté
+- **Feuille de route** : studio graphique pour l'affiche du programme de la journée de match. Accès : onglet « Feuille de route » de chaque rencontre (Avant-match) et menu Compétition › Feuilles de route (bibliothèque).
+- Formulaire complet (compétition, saison, journée, date, heure, équipes et logos, stade, ville, titre, slogan), pré-rempli depuis le calendrier et toujours modifiable.
+- Programme dynamique : heure, intitulé, description, lieu, pictogramme, couleur ; ajouter, dupliquer, supprimer, trier, glisser-déposer ; bibliothèque de 17 activités prédéfinies.
+- Photos et logos : import (stockage privé `roadmap-media`), médiathèque (images importées, logos du club et des adversaires, photos de l'effectif), remplacer / supprimer, zoom, cadrage, luminosité, contraste, opacité, arrière-plan. Les photos originales sont utilisées telles quelles.
+- Génération automatique de l'affiche en 4 zones, 4 modèles (Elite Matchday, Institutional, Performance, Women Football) et 6 formats (paysage, portrait, carré, story, A4 portrait et paysage), mise en page adaptée à chaque format, programmes longs sur deux colonnes sans chevauchement.
+- Éditeur interactif : texte modifié sur l'affiche, déplacement, redimensionnement, aimantation et alignement, couleurs, polices, tailles, dégradés, calques (ordre, masquer, verrouiller), textes et formes ajoutés, annuler / rétablir, réinitialisation du design.
+- Exports PNG HD, JPEG HD, PDF (A4 pour les formats A4), partage (WhatsApp…) et impression, sans aucun élément de l'application ; sauvegarde automatique, statut brouillon / validé, miniature, duplication pour un autre match.
+- Migration 028 : tables `match_roadmaps` (infos et design séparés), `match_roadmap_items` (programme), `roadmap_media`, fonction `save_match_roadmap`, permission « roadmaps.write ».
+- Recette `tests/e2e/recette-feuille-de-route.cjs` (23 étapes) et tests de mise en page `tests/unit/roadmap-layout.test.ts`.
+
 ## [0.17.1] — 2026-12-04 — Bilan général et bilan médical pour l'entraîneur principal
 
 ### Ajouté

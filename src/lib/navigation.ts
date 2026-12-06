@@ -2,7 +2,7 @@ import {
   Activity, BarChart3, Bell, Bot, BookOpen, Brain, Calendar, CalendarDays, CalendarRange, ClipboardCheck,
   ClipboardList, Clapperboard, Database, Dumbbell, FileText, Flag, FolderLock, Gauge, Goal, HeartPulse,
   KeyRound, LayoutDashboard, LayoutTemplate, PenTool, Tags, ListChecks, ListTodo, type LucideIcon, Map, Medal, MonitorPlay, Network,
-  PlaySquare, Repeat, ScrollText, Settings, Shield, ShieldCheck, Shirt, Sparkles, Stethoscope, Swords,
+  PlaySquare, Repeat, Route, ScrollText, Settings, Shield, ShieldCheck, Shirt, Sparkles, Stethoscope, Swords,
   Target, Timer, Trophy, UserCheck, UserCog, Users, Video,
 } from "lucide-react";
 
@@ -70,6 +70,7 @@ export const NAVIGATION: NavSection[] = [
       { label: "Convocations", icon: FileText, href: "/competition/convocations", phase: 2, permission: "matches.read" },
       { label: "Onze de départ", icon: Shirt, href: "/competition/onze-de-depart", phase: 2, permission: "matches.read" },
       { label: "Délégations", icon: Users, href: "/competition/delegations", phase: 2, permission: "matches.read" },
+      { label: "Feuilles de route", icon: Route, href: "/competition/feuilles-de-route", phase: 2, permission: "matches.read" },
       { label: "Résultats", icon: Flag, href: "/competition/resultats", phase: 2, permission: "matches.read" },
       { label: "Classement", icon: Medal, href: "/competition/classement", phase: 2, permission: "matches.read" },
       { label: "Statistiques", icon: BarChart3, href: "/competition/statistiques", phase: 2, permission: "matches.read" },
