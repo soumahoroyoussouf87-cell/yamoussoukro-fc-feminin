@@ -280,6 +280,23 @@ export async function addMatchEvent(matchId: string, _: FormState, formData: For
   return { ok: "Événement ajouté." };
 }
 
+export async function updateMatchEvent(matchId: string, eventId: string, _: FormState, formData: FormData): Promise<FormState> {
+  await requirePermission("matches.write");
+  const parsed = eventSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) return zodErrors(parsed.error);
+  const v = parsed.data;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("match_events").update({
+    ...v,
+    player_id: ["but_adverse", "csc_pour"].includes(v.type) ? null : v.player_id,
+    related_player_id: ["but", "remplacement"].includes(v.type) ? v.related_player_id : null,
+  }).eq("id", eventId).eq("match_id", matchId).select("id");
+  if (error || !data?.length) return { error: dbError(error, "Modification refusée.") };
+  revalidatePath(path(matchId), "layout");
+  revalidatePath(`/impression/rapport-match/${matchId}`);
+  redirect(path(matchId, "/direct"));
+}
+
 export async function deleteMatchEvent(matchId: string, eventId: string) {
   await requirePermission("matches.write");
   const supabase = await createClient();
