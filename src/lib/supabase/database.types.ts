@@ -1270,17 +1270,23 @@ isOneToOne: false
                   ]
                 },"match_events": {
                   Row: {
-                    "added_minute": number | null,"club_id": string,"created_at": string,"created_by": string | null,"id": string,"match_id": string,"minute": number,"note": string | null,"period": Database["public"]['Enums']["match_period"],"player_id": string | null,"related_player_id": string | null,"type": Database["public"]['Enums']["match_event_type"],"updated_at": string
+                    "added_minute": number | null,"clip_id": string | null,"club_id": string,"created_at": string,"created_by": string | null,"id": string,"match_id": string,"minute": number,"note": string | null,"period": Database["public"]['Enums']["match_period"],"player_id": string | null,"related_player_id": string | null,"type": Database["public"]['Enums']["match_event_type"],"updated_at": string,"video_url": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "added_minute"?: number | null,"club_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"match_id": string,"minute": number,"note"?: string | null,"period"?: Database["public"]['Enums']["match_period"],"player_id"?: string | null,"related_player_id"?: string | null,"type": Database["public"]['Enums']["match_event_type"],"updated_at"?: string
+                    "added_minute"?: number | null,"clip_id"?: string | null,"club_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"match_id": string,"minute": number,"note"?: string | null,"period"?: Database["public"]['Enums']["match_period"],"player_id"?: string | null,"related_player_id"?: string | null,"type": Database["public"]['Enums']["match_event_type"],"updated_at"?: string,"video_url"?: string | null
                   }
                   Update: {
-                    "added_minute"?: number | null,"club_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"match_id"?: string,"minute"?: number,"note"?: string | null,"period"?: Database["public"]['Enums']["match_period"],"player_id"?: string | null,"related_player_id"?: string | null,"type"?: Database["public"]['Enums']["match_event_type"],"updated_at"?: string
+                    "added_minute"?: number | null,"clip_id"?: string | null,"club_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"match_id"?: string,"minute"?: number,"note"?: string | null,"period"?: Database["public"]['Enums']["match_period"],"player_id"?: string | null,"related_player_id"?: string | null,"type"?: Database["public"]['Enums']["match_event_type"],"updated_at"?: string,"video_url"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "match_events_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: false
+      referencedRelation: "video_clips"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "match_events_club_id_fkey"
       columns: ["club_id"]
 isOneToOne: false
@@ -1754,6 +1760,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "clubs"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_licences_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "player_current_availability"
+      referencedColumns: ["player_id"]
     },{
       foreignKeyName: "player_licences_player_id_fkey"
       columns: ["player_id"]
@@ -2863,6 +2875,9 @@ isOneToOne: false
                            },
 "my_permissions":
 { Args: { "p_club": string }; Returns: string[]
+                           },
+"player_convocations":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "player_development":
 { Args: Record<PropertyKey, never>; Returns: Json

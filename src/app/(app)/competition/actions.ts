@@ -259,6 +259,8 @@ const eventSchema = z
     player_id: optUuid,
     related_player_id: optUuid,
     note: optText(500),
+    video_url: z.preprocess(emptyToNull, z.string().trim().max(500, "500 caractères maximum").regex(/^https?:\/\/\S+$/, "Lien invalide (doit commencer par https://)").nullable()),
+    clip_id: optUuid,
   })
   .refine((v) => !["but", "carton_jaune", "carton_rouge", "remplacement"].includes(v.type) || v.player_id, { message: "Joueuse requise", path: ["player_id"] })
   .refine((v) => v.type !== "remplacement" || (v.related_player_id && v.related_player_id !== v.player_id), { message: "Joueuse entrante requise (différente)", path: ["related_player_id"] });

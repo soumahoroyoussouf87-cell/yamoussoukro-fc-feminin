@@ -86,6 +86,36 @@ const sql = (q) => execSync(`psql "${env.DB_URL}" -Atc "${q}"`, { encoding: 'utf
   await page.screenshot({ path: `${shots}/04-rapport-a-jour.png`, fullPage: true });
   log('rapport complet du match à jour');
 
+  // Liens vidéo des buts : séquence de la vidéothèque + lien direct
+  const clubId = sql(`select club_id from public.matches where id = '${matchId}'`);
+  sql(`insert into public.videos (club_id, title, kind, external_id, match_id) values ('${clubId}', 'Match J6 complet', 'match', 'dQw4w9WgXcQ', '${matchId}')`);
+  sql(`insert into public.video_clips (club_id, video_id, title, start_s, end_s) select '${clubId}', id, 'But de la 78e', 4712, 4730 from public.videos where external_id = 'dQw4w9WgXcQ'`);
+  const goal2 = sql(`select id from public.match_events where match_id = '${matchId}' and minute = 78`);
+  await page.goto(`${BASE}/competition/rencontres/${matchId}/direct?modifier=${goal2}`);
+  const clipOpt = await page.locator('select[name=clip_id] option', { hasText: 'But de la 78e' }).getAttribute('value');
+  await page.selectOption('select[name=clip_id]', clipOpt);
+  await page.screenshot({ path: `${shots}/05-choix-sequence.png` });
+  await page.getByRole('button', { name: 'Enregistrer les modifications' }).click();
+  await page.waitForURL((u) => !u.search.includes('modifier'));
+  await page.goto(`${BASE}/competition/rencontres/${matchId}/direct?modifier=${goalId}`);
+  await page.fill('input[name=video_url]', 'pas un lien');
+  await page.getByRole('button', { name: 'Enregistrer les modifications' }).click();
+  await page.waitForTimeout(800);
+  if (!page.url().includes('modifier')) throw new Error('lien invalide accepté');
+  await page.fill('input[name=video_url]', 'https://youtu.be/dQw4w9WgXcQ?t=1395');
+  await page.getByRole('button', { name: 'Enregistrer les modifications' }).click();
+  await page.waitForURL((u) => !u.search.includes('modifier'));
+  if ((await page.getByText('Voir la séquence vidéo').count()) !== 2) throw new Error('liens vidéo absents de la chronologie');
+  await page.screenshot({ path: `${shots}/06-chronologie-liens-video.png` });
+  log('liens vidéo : séquence de la vidéothèque (78e) + lien direct (27e)');
+
+  await page.goto(`${BASE}/impression/rapport-match/${matchId}`);
+  const hrefs = await page.locator('a', { hasText: 'Vidéo du but' }).evaluateAll((as) => as.map((a) => a.href));
+  if (hrefs.length !== 2 || !hrefs.includes('https://youtu.be/dQw4w9WgXcQ?t=1395') || !hrefs.includes('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=4712s')) throw new Error(`liens du rapport : ${hrefs}`);
+  await page.getByText('Chronologie du match').scrollIntoViewIfNeeded();
+  await page.locator('table', { hasText: 'Vidéo du but' }).screenshot({ path: `${shots}/07-rapport-qr-codes.png` });
+  log('rapport complet : 2 liens « Vidéo du but » avec QR code');
+
   // Un profil en lecture seule ne voit pas le crayon
   const ro = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const p2 = await ro.newPage();
