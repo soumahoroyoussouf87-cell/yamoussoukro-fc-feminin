@@ -20,7 +20,15 @@ export function WeekReportButton({ monday }: { monday: string }) {
       const [{ pdf }, mod] = await Promise.all([import("@react-pdf/renderer"), import("./sheet-pdf")]);
       const origin = window.location.origin;
       mod.registerFonts(origin);
-      const blob = await pdf(<mod.WeekReportDocument sheets={r.sheets} week={{ monday: r.monday, rows: r.rows }} size="A4" origin={origin} />).toBlob();
+      // Une page par séance : réduction propre à chaque fiche, puis assemblage au format A4.
+      const one = await import("./one-page");
+      const fits: number[] = [];
+      for (const d of r.sheets) {
+        const { fit } = await one.findFit((f) => pdf(<mod.SheetDocument d={d} o={{ template: "complete", size: "A4", orientation: "portrait", origin, fit: f }} />).toBlob());
+        fits.push(fit);
+      }
+      const raw = await pdf(<mod.WeekReportDocument sheets={r.sheets} fits={fits} week={{ monday: r.monday, rows: r.rows }} size="A4" origin={origin} />).toBlob();
+      const blob = await one.toPaper(raw, "A4");
       downloadBlob(blob, `rapport-semaine-${r.monday}.pdf`);
     } catch (e) {
       setError(e instanceof Error && e.message ? e.message : "Export impossible.");

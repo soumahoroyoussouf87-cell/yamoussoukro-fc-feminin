@@ -90,7 +90,15 @@ export function ExportPanel({ data }: { data: SheetData }) {
       week = { monday: r.monday, rows: r.rows };
     }
     const o: ExportOptions = { template, size, orientation, itemId, week, origin };
-    const blob = await pdf(<mod.SheetDocument d={data} o={o} />).toBlob();
+    let blob: Blob;
+    if (template === "complete") {
+      // Fiche complète : toujours une seule page (réduite si besoin), au format choisi.
+      const one = await import("./one-page");
+      const fitted = await one.findFit((fit) => pdf(<mod.SheetDocument d={data} o={{ ...o, fit }} />).toBlob());
+      blob = await one.toPaper(fitted.blob, size);
+    } else {
+      blob = await pdf(<mod.SheetDocument d={data} o={o} />).toBlob();
+    }
     pdfCache.clear();
     pdfCache.set(key, blob);
     return blob;
