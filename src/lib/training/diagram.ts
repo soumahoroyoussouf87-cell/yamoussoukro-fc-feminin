@@ -6,7 +6,7 @@
 import { z } from "zod";
 
 export type Pt = { x: number; y: number };
-export type PitchKind = "full" | "half" | "third" | "box" | "blank";
+export type PitchKind = "full" | "half" | "third" | "box" | "blank" | "image";
 export type PitchStyle = "grass" | "stripes" | "plain";
 export type Team = "a" | "b" | "c" | "gk";
 export type EquipKind = "ball" | "cone" | "disc" | "mannequin" | "minigoal" | "goal" | "pole" | "ladder" | "hurdle";
@@ -21,11 +21,14 @@ export type DimItem = { id: string; type: "dim"; from: Pt; to: Pt; label: string
 export type Item = PlayerItem | EquipItem | ArrowItem | ZoneItem | TextItem | DimItem;
 
 export type Frame = { id: string; pos: Record<string, Pt> };
+/** Image importée (schéma dessiné ailleurs, photo, page de PDF) servant de fond au tableau. */
+export type Background = { src: string; w: number; h: number; opacity: number };
 export type Diagram = {
   v: 1;
   pitch: { kind: PitchKind; style: PitchStyle; label?: string };
   items: Item[];
   frames: Frame[];
+  bg?: Background;
 };
 
 export const TEAM_COLORS: Record<Team, { fill: string; text: string; label: string }> = {
@@ -39,7 +42,7 @@ export const EQUIP_LABELS: Record<EquipKind, string> = {
   ball: "Ballon", cone: "Plot", disc: "Coupelle", mannequin: "Mannequin", minigoal: "Mini-but", goal: "But", pole: "Piquet", ladder: "Échelle", hurdle: "Haie",
 };
 export const ARROW_LABELS: Record<ArrowKind, string> = { run: "Déplacement", pass: "Passe", dribble: "Conduite", shot: "Frappe" };
-export const PITCH_LABELS: Record<PitchKind, string> = { full: "Terrain entier", half: "Demi-terrain", third: "Tiers offensif", box: "Surface de réparation", blank: "Zone libre" };
+export const PITCH_LABELS: Record<PitchKind, string> = { full: "Terrain entier", half: "Demi-terrain", third: "Tiers offensif", box: "Surface de réparation", blank: "Zone libre", image: "Image importée" };
 
 export function pitchSize(kind: PitchKind) {
   switch (kind) {
@@ -49,6 +52,12 @@ export function pitchSize(kind: PitchKind) {
     case "box": return { w: 680, h: 240 };
     default: return { w: 1000, h: 650 };
   }
+}
+
+/** Taille du tableau : celle du terrain, ou celle de l'image importée (largeur 1000). */
+export function diagramSize(d: Pick<Diagram, "pitch" | "bg">) {
+  if (d.pitch.kind === "image" && d.bg && d.bg.w > 0) return { w: 1000, h: Math.round(Math.max(250, Math.min(1600, (1000 * d.bg.h) / d.bg.w))) };
+  return pitchSize(d.pitch.kind);
 }
 
 export const newId = () => Math.random().toString(36).slice(2, 10);
@@ -85,7 +94,8 @@ export type Shape =
   | { k: "line"; x1: number; y1: number; x2: number; y2: number; stroke: string; sw: number; dash?: string; opacity?: number }
   | { k: "path"; d: string; fill?: string; stroke?: string; sw?: number; dash?: string; opacity?: number }
   | { k: "polygon"; points: string; fill: string; stroke?: string; sw?: number }
-  | { k: "text"; x: number; y: number; text: string; size: number; fill: string; weight?: 400 | 700; anchor?: "start" | "middle" | "end" };
+  | { k: "text"; x: number; y: number; text: string; size: number; fill: string; weight?: 400 | 700; anchor?: "start" | "middle" | "end" }
+  | { k: "image"; x: number; y: number; w: number; h: number; href: string };
 
 const LINE = "rgba(255,255,255,0.9)";
 
@@ -105,7 +115,7 @@ export function pitchShapes(p: Diagram["pitch"]): Shape[] {
   }
   const m = 15; // marge
   const sw = 3;
-  if (p.kind === "blank") {
+  if (p.kind === "blank" || p.kind === "image") {
     s.push({ k: "rect", x: m, y: m, w: w - 2 * m, h: h - 2 * m, stroke: line, sw, fill: "none" });
     return s;
   }
@@ -303,9 +313,22 @@ export function drawOrder(i: Item) {
 
 export const sortedItems = (d: Diagram) => [...d.items].sort((a, b) => drawOrder(a) - drawOrder(b));
 
+/**
+ * Fond du tableau : le terrain dessiné, ou l'image importée sur fond blanc.
+ * L'atténuation est un voile blanc (rendu identique à l'écran, en image et en PDF).
+ */
+export function backgroundShapes(d: Pick<Diagram, "pitch" | "bg">): Shape[] {
+  if (d.pitch.kind !== "image" || !d.bg) return pitchShapes(d.pitch.kind === "image" ? { ...d.pitch, kind: "blank" } : d.pitch);
+  const { w, h } = diagramSize(d);
+  const out: Shape[] = [{ k: "rect", x: 0, y: 0, w, h, fill: "#ffffff" }, { k: "image", x: 0, y: 0, w, h, href: d.bg.src }];
+  const veil = Math.round((1 - d.bg.opacity) * 100) / 100;
+  if (veil > 0) out.push({ k: "rect", x: 0, y: 0, w, h, fill: "#ffffff", opacity: veil });
+  return out;
+}
+
 /** Toutes les formes du schéma, pour une étape (et une interpolation t ∈ [0, 1[). */
 export function buildShapes(d: Diagram, frame = 0, t = 0): Shape[] {
-  const out: Shape[] = pitchShapes(d.pitch);
+  const out: Shape[] = backgroundShapes(d);
   for (const it of sortedItems(d)) out.push(...itemShapes(d, it, frame, t));
   return out;
 }
@@ -322,6 +345,7 @@ export function shapesToSvg(shapes: Shape[], w: number, h: number) {
       case "line": return `<line ${attr({ x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, stroke: s.stroke, "stroke-width": s.sw, "stroke-dasharray": s.dash, opacity: s.opacity, "stroke-linecap": "round" })}/>`;
       case "path": return `<path ${attr({ d: s.d, fill: s.fill ?? "none", stroke: s.stroke, "stroke-width": s.sw, "stroke-dasharray": s.dash, opacity: s.opacity, "stroke-linecap": "round", "stroke-linejoin": "round" })}/>`;
       case "polygon": return `<polygon ${attr({ points: s.points, fill: s.fill, stroke: s.stroke, "stroke-width": s.sw })}/>`;
+      case "image": return `<image ${attr({ x: s.x, y: s.y, width: s.w, height: s.h, href: s.href, preserveAspectRatio: "none" })}/>`;
       case "text": return `<text ${attr({ x: s.x, y: s.y, "font-size": s.size, fill: s.fill, "font-weight": s.weight ?? 400, "text-anchor": s.anchor ?? "start", "font-family": "Inter, Arial, sans-serif" })}>${esc(s.text)}</text>`;
     }
   });
@@ -329,7 +353,7 @@ export function shapesToSvg(shapes: Shape[], w: number, h: number) {
 }
 
 export function diagramSvg(d: Diagram, frame = 0) {
-  const { w, h } = pitchSize(d.pitch.kind);
+  const { w, h } = diagramSize(d);
   return shapesToSvg(buildShapes(d, frame), w, h);
 }
 
@@ -341,6 +365,8 @@ export function countEquipment(d: Diagram) {
 }
 
 // ------------------------------------------------------------------ Validation (import / sauvegarde)
+/** Taille maximale de l'image de fond (data URL) : la base limite un schéma à 400 Ko. */
+export const MAX_BG_CHARS = 320_000;
 const num = z.number().finite().min(-2000).max(4000);
 const pt = z.object({ x: num, y: num });
 const id = z.string().min(1).max(40);
@@ -358,9 +384,15 @@ const itemSchema = z.union([
 
 export const diagramSchema = z.object({
   v: z.literal(1),
-  pitch: z.object({ kind: z.enum(["full", "half", "third", "box", "blank"]), style: z.enum(["grass", "stripes", "plain"]), label: z.string().max(60).optional() }),
+  pitch: z.object({ kind: z.enum(["full", "half", "third", "box", "blank", "image"]), style: z.enum(["grass", "stripes", "plain"]), label: z.string().max(60).optional() }),
   items: z.array(itemSchema).max(300),
   frames: z.array(z.object({ id, pos: z.record(z.string(), pt) })).min(1).max(20),
+  bg: z.object({
+    src: z.string().max(MAX_BG_CHARS).regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/),
+    w: z.number().int().min(1).max(5000),
+    h: z.number().int().min(1).max(5000),
+    opacity: z.number().min(0.1).max(1),
+  }).optional(),
 });
 
 export function parseDiagram(raw: unknown): Diagram | null {

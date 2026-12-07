@@ -5,7 +5,7 @@
  */
 import { Circle, Document, Ellipse, Font, Image, Line, Page, Path, Polygon, Rect, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import { ATTENDANCE_LABELS, BLOCK_LABELS, CATEGORY_LABELS, dayLong, hm, INTENSITY_LABELS, WORKFLOW_LABELS } from "@/lib/phase2/labels";
-import { buildShapes, pitchSize, type Diagram, type Shape } from "@/lib/training/diagram";
+import { buildShapes, diagramSize, type Diagram, type Shape } from "@/lib/training/diagram";
 import { APPRECIATION_LABELS, scoreCriteria } from "@/lib/training/evaluation";
 import { PARTICIPATION_LABELS, plannedLoad, teamLoad } from "@/lib/training/load";
 import { clockAt, computeSchedule, fmtMin, itemDuration } from "@/lib/training/schedule";
@@ -137,15 +137,28 @@ function Para({ label, text }: { label: string; text: string | null | undefined 
 }
 
 function DiagramPdf({ data, width, maxHeight }: { data: Diagram; width: number; maxHeight?: number }) {
-  const { w, h } = pitchSize(data.pitch.kind);
+  const { w, h } = diagramSize(data);
   let W = width;
   let H = (width * h) / w;
   if (maxHeight && H > maxHeight) { H = maxHeight; W = (maxHeight * w) / h; }
   const shapes = buildShapes(data, 0);
+  const bg = data.pitch.kind === "image" && data.bg ? data.bg.src : null;
+  if (!bg) {
+    return (
+      <Svg viewBox={`0 0 ${w} ${h}`} style={{ width: W, height: H }}>
+        {shapes.map((s, i) => <PdfShape key={i} s={s} />)}
+      </Svg>
+    );
+  }
+  // Image importée : posée sous le SVG (fond blanc de départ retiré pour la laisser voir).
+  const over = shapes.slice(1).filter((s) => s.k !== "image");
   return (
-    <Svg viewBox={`0 0 ${w} ${h}`} style={{ width: W, height: H }}>
-      {shapes.map((s, i) => <PdfShape key={i} s={s} />)}
-    </Svg>
+    <View style={{ width: W, height: H, position: "relative" }}>
+      <Image src={bg} style={{ position: "absolute", left: 0, top: 0, width: W, height: H }} />
+      <Svg viewBox={`0 0 ${w} ${h}`} style={{ position: "absolute", left: 0, top: 0, width: W, height: H }}>
+        {over.map((s, i) => <PdfShape key={i} s={s} />)}
+      </Svg>
+    </View>
   );
 }
 
@@ -160,6 +173,7 @@ function pc(c: string | undefined, opacity?: number) {
 }
 
 function PdfShape({ s }: { s: Shape }) {
+  if (s.k === "image") return null; // dessinée sous le SVG (voir DiagramPdf)
   if ("fill" in s || "stroke" in s) {
     const f = pc((s as { fill?: string }).fill);
     const k = pc((s as { stroke?: string }).stroke);

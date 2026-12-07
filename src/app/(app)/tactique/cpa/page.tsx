@@ -3,7 +3,7 @@ import { Flag, Printer } from "lucide-react";
 import { can, requirePermission } from "@/lib/auth";
 import { listSetPieces } from "@/lib/tactics/set-pieces";
 import { loadRoster } from "@/lib/tactics/roster";
-import { buildShapes, pitchSize } from "@/lib/training/diagram";
+import { buildShapes, diagramSize } from "@/lib/training/diagram";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -43,7 +43,7 @@ export default async function SetPiecesPage({ searchParams }: PageProps<"/tactiq
           <h2 className="mb-2 font-display text-lg font-bold uppercase">{CATEGORY_LABELS[g.c]} <span className="text-sm font-normal text-muted-foreground">({g.items.length})</span></h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {g.items.map((s) => {
-              const size = s.diagram ? pitchSize(s.diagram.pitch.kind) : null;
+              const size = s.diagram ? diagramSize(s.diagram) : null;
               return (
                 <Link key={s.id} href={`/tactique/cpa/${s.id}`} className="group min-w-0">
                   <Card className="overflow-hidden transition-shadow group-hover:shadow-md">

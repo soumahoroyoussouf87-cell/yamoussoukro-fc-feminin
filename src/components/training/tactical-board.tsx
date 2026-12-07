@@ -7,11 +7,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/form";
 import {
-  ARROW_LABELS, EQUIP_LABELS, PALETTE, PITCH_LABELS, TEAM_COLORS, emptyDiagram, itemShapes, isPointItem, newId, parseDiagram, pitchShapes, pitchSize, posAt, diagramSvg, sortedItems,
+  ARROW_LABELS, EQUIP_LABELS, PALETTE, PITCH_LABELS, TEAM_COLORS, emptyDiagram, itemShapes, isPointItem, newId, parseDiagram, backgroundShapes, diagramSize, posAt, diagramSvg, sortedItems,
   type ArrowKind, type Diagram, type EquipKind, type Item, type PitchKind, type PitchStyle, type Pt, type Team,
 } from "@/lib/training/diagram";
 import { cn } from "@/lib/utils";
 import { Shapes } from "./shape-svg";
+import { SchemaImportDialog, type ImportResult } from "./schema-import";
 import { downloadBlob, slug, svgToBlob } from "./raster";
 
 type Tool =
@@ -44,6 +45,8 @@ type Props = {
   roster?: RosterEntry[];
   /** Lien vers la version imprimable (PDF, toutes les étapes). */
   printHref?: string;
+  /** Image déjà jointe à l'exercice : proposée dans « Importer un schéma ». */
+  legacyImage?: string | null;
 };
 
 export type RosterEntry = { id: string; name: string; number: number | null };
@@ -51,7 +54,7 @@ export type RosterEntry = { id: string; name: string; number: number | null };
 const HISTORY = 60;
 const clone = (d: Diagram): Diagram => JSON.parse(JSON.stringify(d));
 
-export function TacticalBoard({ initial, title: initialTitle, readOnly = false, onSave, canCopy = false, saveHint, onClose, roster, printHref }: Props) {
+export function TacticalBoard({ initial, title: initialTitle, readOnly = false, onSave, canCopy = false, saveHint, onClose, roster, printHref, legacyImage }: Props) {
   const [doc, setDoc] = useState<Diagram>(() => (initial ? clone(initial) : emptyDiagram("half")));
   const [title, setTitle] = useState(initialTitle);
   const [tool, setTool] = useState<Tool>({ t: "select" });
@@ -65,8 +68,8 @@ export function TacticalBoard({ initial, title: initialTitle, readOnly = false, 
   const future = useRef<Diagram[]>([]);
   const drag = useRef<DragState>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const { w, h } = pitchSize(doc.pitch.kind);
+  const [importing, setImporting] = useState(false);
+  const { w, h } = diagramSize(doc);
   const selected = doc.items.find((i) => i.id === sel) ?? null;
 
   const docRef = useRef(doc);
@@ -280,6 +283,21 @@ export function TacticalBoard({ initial, title: initialTitle, readOnly = false, 
 
   const setPitch = (kind: PitchKind, style: PitchStyle) => commit((d) => ({ ...d, pitch: { ...d.pitch, kind, style } }));
 
+  const onImported = (r: ImportResult) => {
+    setMsg(null);
+    if (r.kind === "image") {
+      commit((d) => ({ ...d, bg: r.bg, pitch: { ...d.pitch, kind: "image" } }));
+      setMsg({ tone: "ok", text: "Schéma importé en fond du tableau : dessine par-dessus si besoin, puis enregistre." });
+    } else {
+      commit(() => clone(r.data));
+      if (title.trim().length < 2 || title === initialTitle) setTitle(r.title.slice(0, 120));
+      setFrame(0);
+      setSel(null);
+      setMsg({ tone: "ok", text: `Schéma « ${r.title} » repris : pense à l'enregistrer.` });
+    }
+  };
+  const removeBg = () => commit((d) => { const n = { ...d, pitch: { ...d.pitch, kind: (d.pitch.kind === "image" ? "half" : d.pitch.kind) as PitchKind } }; delete n.bg; return n; });
+
   const exportImage = (type: "png" | "jpeg" | "svg") =>
     start(async () => {
       const svg = diagramSvg(doc, frame);
@@ -293,10 +311,10 @@ export function TacticalBoard({ initial, title: initialTitle, readOnly = false, 
   const exportJson = () => downloadBlob(new Blob([JSON.stringify({ title, ...doc }, null, 1)], { type: "application/json" }), `${slug(title)}.schema.json`);
   const importJson = async (f: File) => {
     setMsg(null);
-    if (f.size > 400_000) return setMsg({ tone: "err", text: "Fichier trop volumineux (400 Ko maximum)." });
+    if (f.size > 600_000) return setMsg({ tone: "err", text: "Fichier trop volumineux (600 Ko maximum)." });
     try {
       const raw = JSON.parse(await f.text());
-      const d = parseDiagram({ v: raw.v, pitch: raw.pitch, items: raw.items, frames: raw.frames });
+      const d = parseDiagram({ v: raw.v, pitch: raw.pitch, items: raw.items, frames: raw.frames, ...(raw.bg ? { bg: raw.bg } : {}) });
       if (!d) return setMsg({ tone: "err", text: "Ce fichier n'est pas un schéma valide de la plateforme." });
       commit(() => d);
       if (typeof raw.title === "string" && raw.title.trim().length >= 2) setTitle(raw.title.slice(0, 120));
@@ -319,7 +337,7 @@ export function TacticalBoard({ initial, title: initialTitle, readOnly = false, 
 
   const shownFrame = play ? play.frame : frame;
   const shownT = play ? play.t : 0;
-  const pitch = useMemo(() => pitchShapes(doc.pitch), [doc.pitch]);
+  const pitch = useMemo(() => backgroundShapes(doc), [doc.pitch, doc.bg]); // eslint-disable-line react-hooks/exhaustive-deps
   const items = sortedItems(doc);
 
   return (
@@ -328,13 +346,26 @@ export function TacticalBoard({ initial, title: initialTitle, readOnly = false, 
         <div className="flex flex-wrap items-center gap-2">
           <Input aria-label="Titre du schéma" value={title} maxLength={120} onChange={(e) => { setTitle(e.target.value); setDirty(true); }} className="h-9 max-w-xs" />
           <Select aria-label="Type de terrain" className="h-9 w-auto" value={doc.pitch.kind} onChange={(e) => setPitch(e.target.value as PitchKind, doc.pitch.style)}>
-            {Object.entries(PITCH_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            {Object.entries(PITCH_LABELS).filter(([v]) => v !== "image" || doc.bg).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </Select>
-          <Select aria-label="Aspect du terrain" className="h-9 w-auto" value={doc.pitch.style} onChange={(e) => setPitch(doc.pitch.kind, e.target.value as PitchStyle)}>
-            <option value="stripes">Pelouse rayée</option>
-            <option value="grass">Pelouse unie</option>
-            <option value="plain">Fond blanc (impression)</option>
-          </Select>
+          {doc.pitch.kind === "image" && doc.bg ? (
+            <>
+              <label className="flex items-center gap-1.5 text-xs font-medium">
+                Netteté de l&apos;image
+                <input type="range" min={20} max={100} step={5} value={Math.round(doc.bg.opacity * 100)} aria-label="Netteté de l'image importée"
+                  onPointerDown={snapshot} onKeyDown={snapshot}
+                  onChange={(e) => { const o = Number(e.target.value) / 100; commit((d) => (d.bg ? { ...d, bg: { ...d.bg, opacity: o } } : d), false); }} className="w-24 accent-primary" />
+              </label>
+              <Button type="button" size="sm" variant="ghost" onClick={removeBg}><Trash2 />Retirer l&apos;image</Button>
+            </>
+          ) : (
+            <Select aria-label="Aspect du terrain" className="h-9 w-auto" value={doc.pitch.style} onChange={(e) => setPitch(doc.pitch.kind, e.target.value as PitchStyle)}>
+              <option value="stripes">Pelouse rayée</option>
+              <option value="grass">Pelouse unie</option>
+              <option value="plain">Fond blanc (impression)</option>
+            </Select>
+          )}
+          <Button type="button" size="sm" variant="secondary" onClick={() => setImporting(true)}><Upload />Importer un schéma</Button>
           <span className="flex-1" />
           <Button type="button" size="sm" variant="ghost" onClick={undo} disabled={!hist.past} aria-label="Annuler (Ctrl+Z)" title="Annuler (Ctrl+Z)"><Undo2 /></Button>
           <Button type="button" size="sm" variant="ghost" onClick={redo} disabled={!hist.future} aria-label="Rétablir (Ctrl+Y)" title="Rétablir (Ctrl+Y)"><Redo2 /></Button>
@@ -403,12 +434,13 @@ export function TacticalBoard({ initial, title: initialTitle, readOnly = false, 
                 </a>
               ) : null}
               {printHref && dirty ? <p className="text-[11px] text-warning">Enregistre d&apos;abord pour imprimer la dernière version.</p> : null}
-              <Button type="button" size="sm" variant="ghost" onClick={() => fileRef.current?.click()}><Upload />Importer un schéma (.json)</Button>
-              <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void importJson(f); e.target.value = ""; }} />
+              <Button type="button" size="sm" variant="ghost" onClick={() => setImporting(true)}><Upload />Importer un schéma</Button>
             </div>
           </div>
         ) : null}
       </div>
+
+      {importing ? <SchemaImportDialog onClose={() => setImporting(false)} onDone={onImported} legacyImage={legacyImage} onJson={(f) => void importJson(f)} /> : null}
 
       {msg ? <p role="status" className={cn("text-sm font-medium", msg.tone === "ok" ? "text-success" : "text-danger")}>{msg.text}</p> : null}
 
