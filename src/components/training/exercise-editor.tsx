@@ -78,7 +78,7 @@ export function ExerciseEditor({ exercise, diagram }: { exercise: SheetExercise;
       <Card>
         <CardHeader><CardTitle className="text-base">Tableau tactique</CardTitle><CardDescription>Le schéma reste modifiable : il est enregistré sous forme de données, pas d&apos;image.</CardDescription></CardHeader>
         <CardContent>
-          <TacticalBoard initial={diagram?.data ?? null} title={diagram?.title ?? exercise.title}
+          <TacticalBoard initial={diagram?.data ?? null} title={diagram?.title ?? exercise.title} legacyImage={exercise.diagram_image}
             onSave={async (title, data) => { const r = await saveDiagram(diagram?.id ?? null, title, data, diagram ? undefined : { exerciseId: exercise.id }); if (r.ok) router.refresh(); return r; }} />
         </CardContent>
       </Card>

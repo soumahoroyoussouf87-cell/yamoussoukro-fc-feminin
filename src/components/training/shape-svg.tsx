@@ -9,6 +9,7 @@ export function ShapeEl({ s }: { s: Shape }) {
     case "line": return <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={s.stroke} strokeWidth={s.sw} strokeDasharray={s.dash} opacity={s.opacity} strokeLinecap="round" />;
     case "path": return <path d={s.d} fill={s.fill ?? "none"} stroke={s.stroke} strokeWidth={s.sw} strokeDasharray={s.dash} opacity={s.opacity} strokeLinecap="round" strokeLinejoin="round" />;
     case "polygon": return <polygon points={s.points} fill={s.fill} stroke={s.stroke} strokeWidth={s.sw} />;
+    case "image": return <image x={s.x} y={s.y} width={s.w} height={s.h} href={s.href} preserveAspectRatio="none" />;
     case "text":
       return <text x={s.x} y={s.y} fontSize={s.size} fill={s.fill} fontWeight={s.weight ?? 400} textAnchor={s.anchor ?? "start"} fontFamily="Inter, Arial, sans-serif" style={{ userSelect: "none" }}>{s.text}</text>;
   }

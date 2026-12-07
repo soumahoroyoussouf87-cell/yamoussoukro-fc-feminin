@@ -168,6 +168,7 @@ function ExerciseDetail({ item, data, editable, refresh }: { item: SheetItem; da
             readOnly={!editable}
             onSave={editable ? onSave : undefined}
             canCopy={!own}
+            legacyImage={ex.diagram_image}
             saveHint={own ? undefined : shared ? "« Enregistrer » met à jour le schéma de l'exercice dans la bibliothèque ; « version pour cette séance » n'affecte que cette fiche." : undefined}
           />
         </CardContent>

@@ -1,9 +1,9 @@
-import { buildShapes, pitchSize, type Diagram } from "@/lib/training/diagram";
+import { buildShapes, diagramSize, type Diagram } from "@/lib/training/diagram";
 import { Shapes } from "@/components/training/shape-svg";
 
 /** Toutes les étapes d'un schéma, côte à côte (impression / PDF). */
 export function DiagramFrames({ diagram, columns = 2 }: { diagram: Diagram; columns?: 1 | 2 | 3 }) {
-  const { w, h } = pitchSize(diagram.pitch.kind);
+  const { w, h } = diagramSize(diagram);
   const many = diagram.frames.length > 1;
   return (
     <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${many ? columns : 1}, minmax(0, 1fr))` }}>

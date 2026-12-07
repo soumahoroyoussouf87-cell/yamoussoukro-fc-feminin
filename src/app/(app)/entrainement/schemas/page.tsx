@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PenTool, Plus } from "lucide-react";
 import { can, requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { buildShapes, parseDiagram, pitchSize } from "@/lib/training/diagram";
+import { buildShapes, diagramSize, parseDiagram } from "@/lib/training/diagram";
 import { formatDateTime } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ export default async function DiagramsPage() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {(data ?? []).map((d) => {
             const parsed = parseDiagram(d.data);
-            const size = parsed ? pitchSize(parsed.pitch.kind) : null;
+            const size = parsed ? diagramSize(parsed) : null;
             return (
               <Link key={d.id} href={`/entrainement/schemas/${d.id}`} className="group">
                 <Card className="overflow-hidden transition-shadow group-hover:shadow-md">

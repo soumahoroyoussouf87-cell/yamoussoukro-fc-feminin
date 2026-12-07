@@ -420,6 +420,31 @@ export async function saveDiagram(id: string | null, title: string, data: unknow
   return { ok: true, id: diagramId! };
 }
 
+/** Schémas du club pour « Reprendre un schéma existant » (sans l'image de fond, trop lourde pour une liste). */
+export async function listDiagramsForPick(): Promise<Result<{ rows: { id: string; title: string; updated_at: string; preview: unknown; hasImage: boolean }[] }>> {
+  const ctx = await requirePermission("planning.read");
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("tactical_diagrams")
+    .select("id, title, updated_at, pitch:data->pitch, items:data->items, frames:data->frames, bgw:data->bg->w")
+    .eq("club_id", ctx.clubId).is("archived_at", null).order("updated_at", { ascending: false }).limit(150);
+  if (error) return fail(dbError(error, "Lecture des schémas impossible."));
+  const rows = (data ?? []).map((r) => {
+    const x = r as unknown as { id: string; title: string; updated_at: string; pitch: unknown; items: unknown; frames: unknown; bgw: unknown };
+    return { id: x.id, title: x.title, updated_at: x.updated_at, preview: { v: 1, pitch: x.pitch, items: x.items, frames: x.frames }, hasImage: x.bgw != null };
+  });
+  return { ok: true, rows };
+}
+
+/** Contenu complet d'un schéma (avec son image de fond), pour le reprendre dans un autre tableau. */
+export async function getDiagramData(id: string): Promise<Result<{ title: string; data: unknown }>> {
+  const ctx = await requirePermission("planning.read");
+  if (!uuid.safeParse(id).success) return fail("Schéma introuvable.");
+  const supabase = await createClient();
+  const { data } = await supabase.from("tactical_diagrams").select("title, data").eq("id", id).eq("club_id", ctx.clubId).maybeSingle();
+  if (!data) return fail("Schéma introuvable.");
+  return { ok: true, title: data.title, data: data.data };
+}
+
 export async function duplicateDiagram(id: string): Promise<Result<{ id: string }>> {
   const ctx = await requirePermission("planning.write");
   const supabase = await createClient();

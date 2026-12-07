@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildShapes, diagramSvg, emptyDiagram, parseDiagram } from "@/lib/training/diagram";
+import { MAX_BG_CHARS, buildShapes, diagramSize, diagramSvg, emptyDiagram, parseDiagram } from "@/lib/training/diagram";
 import { shortName } from "@/lib/tactics/roster";
 
 describe("Tableau tactique : nom des joueuses sur les pions", () => {
@@ -27,5 +27,36 @@ describe("Tableau tactique : nom des joueuses sur les pions", () => {
 
   it("nom court : initiale du prénom + nom en capitales", () => {
     expect(shortName(" awa ", "koné")).toBe("A. KONÉ");
+  });
+});
+
+describe("schéma importé (image de fond)", () => {
+  const png = "data:image/jpeg;base64," + "A".repeat(400);
+  const base = { v: 1 as const, pitch: { kind: "image" as const, style: "plain" as const }, items: [], frames: [{ id: "f1", pos: {} }] };
+
+  it("accepte une image de fond valide et en déduit la taille du tableau", () => {
+    const d = parseDiagram({ ...base, bg: { src: png, w: 1600, h: 800, opacity: 0.6 } });
+    expect(d).not.toBeNull();
+    expect(diagramSize(d!)).toEqual({ w: 1000, h: 500 });
+    const shapes = buildShapes(d!);
+    expect(shapes[1]).toMatchObject({ k: "image", w: 1000, h: 500, href: png });
+    expect(shapes[2]).toMatchObject({ k: "rect", fill: "#ffffff", opacity: 0.4 });
+    expect(diagramSvg(d!)).toContain(`<image x="0" y="0" width="1000" height="500" href="${png}"`);
+  });
+
+  it("refuse une image trop lourde ou qui n'est pas une image", () => {
+    expect(parseDiagram({ ...base, bg: { src: "data:image/jpeg;base64," + "A".repeat(MAX_BG_CHARS), w: 10, h: 10, opacity: 1 } })).toBeNull();
+    expect(parseDiagram({ ...base, bg: { src: "https://exemple.com/a.png", w: 10, h: 10, opacity: 1 } })).toBeNull();
+    expect(parseDiagram({ ...base, bg: { src: "data:image/svg+xml;base64,AAAA", w: 10, h: 10, opacity: 1 } })).toBeNull();
+  });
+
+  it("sans image, le type « image » retombe sur une zone libre", () => {
+    const d = parseDiagram(base)!;
+    expect(diagramSize(d)).toEqual({ w: 1000, h: 650 });
+    expect(buildShapes(d).some((s) => s.k === "image")).toBe(false);
+  });
+
+  it("les anciens schémas restent valides", () => {
+    expect(parseDiagram(emptyDiagram("full"))).not.toBeNull();
   });
 });
