@@ -16,6 +16,7 @@ import { WorkflowBar } from "@/components/phase2/workflow-bar";
 import { ApprovalHistory } from "@/components/phase2/approval-history";
 import { ActionButton } from "@/components/phase2/action-button";
 import { Notice } from "@/components/phase2/notice";
+import { WeekReportButton } from "@/components/training/export/week-report-button";
 import { cn } from "@/lib/utils";
 import { createMicrocycle, duplicateWeek, saveMicrocycle } from "../actions";
 
@@ -53,6 +54,7 @@ export default async function ProgrammePage({ searchParams }: PageProps<"/planif
         actions={
           <>
             <Button asChild variant="outline"><Link href={`/impression/programme?semaine=${monday}`} target="_blank"><Printer />Imprimer / PDF</Link></Button>
+            {items.some((i) => i.kind === "seance") ? <WeekReportButton monday={monday} /> : null}
             {write && items.some((i) => i.kind !== "match") ? (
               <ActionButton action={duplicateWeek.bind(null, monday, addDays(monday, 7))} variant="outline" size="default"><Copy className="size-4" />Dupliquer vers la semaine suivante</ActionButton>
             ) : null}

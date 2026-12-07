@@ -14,6 +14,9 @@ import { dbError } from "@/lib/phase2/forms";
 import { getScope } from "@/lib/phase2/data";
 import { mondayOf } from "@/lib/domain/match-day";
 import { parseDiagram } from "./diagram";
+import { loadSheet } from "./sheet";
+import type { SheetData } from "./sheet-types";
+import type { AccessContext } from "@/lib/auth";
 
 export type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string; fields?: Record<string, string> };
 
@@ -536,14 +539,21 @@ export async function weekSummary(sessionId: string): Promise<Result<{ monday: s
   const { data: s } = await supabase.from("training_sessions").select("session_date, team_id").eq("id", sessionId).maybeSingle();
   if (!s) return fail("Séance introuvable.");
   const monday = mondayOf(s.session_date);
+  const { rows } = await weekRows(ctx, s.team_id, monday);
+  return { ok: true, monday, rows };
+}
+
+/** Séances et rencontres d'une semaine (lundi → dimanche) pour une équipe. */
+async function weekRows(ctx: AccessContext, teamId: string, monday: string): Promise<{ rows: WeekRow[]; sessionIds: string[] }> {
+  const supabase = await createClient();
   const sunday = new Date(`${monday}T12:00:00Z`);
   sunday.setUTCDate(sunday.getUTCDate() + 6);
   const end = sunday.toISOString().slice(0, 10);
   const [{ data: sessions }, matches] = await Promise.all([
-    supabase.from("training_sessions").select("number, session_date, starts_at, ends_at, theme, main_objective, planned_rpe, status, location, session_exercises(duration_min, series, recovery_sec, pause_after_min), session_phases(duration_min, id)")
-      .eq("team_id", s.team_id).gte("session_date", monday).lte("session_date", end).order("session_date").order("starts_at"),
+    supabase.from("training_sessions").select("id, number, session_date, starts_at, ends_at, theme, main_objective, planned_rpe, status, location, session_exercises(duration_min, series, recovery_sec, pause_after_min), session_phases(duration_min, id)")
+      .eq("team_id", teamId).gte("session_date", monday).lte("session_date", end).order("session_date").order("starts_at").order("number"),
     ctx.permissions.has("matches.read")
-      ? supabase.from("matches").select("kickoff_at, venue, home_away, opponents(name)").eq("club_id", ctx.clubId).gte("kickoff_at", `${monday}T00:00:00Z`).lt("kickoff_at", `${end}T23:59:59Z`)
+      ? supabase.from("matches").select("kickoff_at, venue, home_away, status, opponents(name)").eq("club_id", ctx.clubId).gte("kickoff_at", `${monday}T00:00:00Z`).lt("kickoff_at", `${end}T23:59:59Z`)
       : Promise.resolve({ data: [] }),
   ]);
   const rows: WeekRow[] = (sessions ?? []).map((x) => {
@@ -553,10 +563,24 @@ export async function weekSummary(sessionId: string): Promise<Result<{ monday: s
     }, 0);
     return { date: x.session_date, kind: "seance", number: x.number, starts_at: x.starts_at, ends_at: x.ends_at, title: x.theme ?? "Séance", objective: x.main_objective, duration: Math.round(work) || null, planned_rpe: x.planned_rpe, status: x.status, location: x.location };
   });
-  for (const m of (matches.data ?? []) as unknown as { kickoff_at: string; venue: string | null; home_away: string; opponents: { name: string } | null }[]) {
+  for (const m of (matches.data ?? []) as unknown as { kickoff_at: string; venue: string | null; home_away: string; status: string; opponents: { name: string } | null }[]) {
+    if (m.status === "annule" || m.status === "reporte") continue;
     const d = new Date(m.kickoff_at);
     rows.push({ date: m.kickoff_at.slice(0, 10), kind: "match", starts_at: d.toISOString().slice(11, 16), ends_at: null, title: `Match ${m.home_away === "exterieur" ? "à" : "contre"} ${m.opponents?.name ?? "adversaire"}`, objective: null, duration: null, planned_rpe: null, location: m.venue });
   }
   rows.sort((a, b) => (a.date + (a.starts_at ?? "")).localeCompare(b.date + (b.starts_at ?? "")));
-  return { ok: true, monday, rows };
+  return { rows, sessionIds: (sessions ?? []).map((x) => x.id) };
+}
+
+/** Rapport complet de la semaine : programme + fiche complète de chaque séance (export PDF). */
+export async function weekReport(monday: string): Promise<Result<{ monday: string; rows: WeekRow[]; sheets: SheetData[] }>> {
+  const ctx = await requirePermission("planning.read");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(monday)) return fail("Semaine invalide.");
+  const start = mondayOf(monday);
+  const scope = await getScope(ctx);
+  if (!scope.teamId) return fail("Aucune équipe sélectionnée.");
+  const { rows, sessionIds } = await weekRows(ctx, scope.teamId, start);
+  if (!sessionIds.length) return fail("Aucune séance cette semaine.");
+  const sheets = (await Promise.all(sessionIds.map((id) => loadSheet(ctx, id)))).filter((x): x is SheetData => !!x);
+  return { ok: true, monday: start, rows, sheets };
 }

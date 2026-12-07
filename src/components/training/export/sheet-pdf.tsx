@@ -86,8 +86,8 @@ function Header({ d, o, title }: { d: SheetData; o: ExportOptions; title: string
       </View>
       <View>
         <Text style={st.docTitle}>{title}</Text>
-        <Text style={st.meta}>{[d.club.season ? `Saison ${d.club.season}` : null, `Séance n°${d.session.number}`].filter(Boolean).join(" · ")}</Text>
-        <Text style={st.meta}>{cap(dayLong(d.session.session_date))}</Text>
+        <Text style={st.meta}>{[d.club.season ? `Saison ${d.club.season}` : null, o.template === "semaine" ? null : `Séance n°${d.session.number}`].filter(Boolean).join(" · ")}</Text>
+        <Text style={st.meta}>{o.template === "semaine" && o.week ? `Semaine du ${dayLong(o.week.monday)}` : cap(dayLong(d.session.session_date))}</Text>
       </View>
     </View>
   );
@@ -439,7 +439,8 @@ function Evaluation({ d }: { d: SheetData }) {
 }
 
 // ------------------------------------------------------------------ Modèles
-export function SheetDocument({ d, o }: { d: SheetData; o: ExportOptions }) {
+/** Pages d'un modèle de fiche (sans le document), pour les assembler dans un rapport. */
+export function SheetPages({ d, o }: { d: SheetData; o: ExportOptions }) {
   const tpl = TEMPLATES.find((t) => t.id === o.template)!;
   const total = computeSchedule(d.phases.map((p) => ({ id: p.id, duration_min: p.duration_min, items: p.items }))).total;
   const W = contentWidth(o);
@@ -576,9 +577,25 @@ export function SheetDocument({ d, o }: { d: SheetData; o: ExportOptions }) {
     );
   }
 
+  return <>{body}</>;
+}
+
+export function SheetDocument({ d, o }: { d: SheetData; o: ExportOptions }) {
+  const tpl = TEMPLATES.find((t) => t.id === o.template)!;
   return (
     <Document title={`${tpl.label} — Séance n°${d.session.number}`} author="Yamoussoukro FC Féminin" subject={d.session.theme ?? "Séance d'entraînement"} creator="YFC Centre de Haute Performance" producer="YFC Centre de Haute Performance" language="fr-FR">
-      {body}
+      <SheetPages d={d} o={o} />
+    </Document>
+  );
+}
+
+/** Rapport complet de la semaine : programme (paysage) puis la fiche complète de chaque séance. */
+export function WeekReportDocument({ sheets, week, size, origin }: { sheets: SheetData[]; week: NonNullable<ExportOptions["week"]>; size: ExportOptions["size"]; origin: string }) {
+  if (!sheets.length) return <Document><Page size={size} style={st.page}><Text>Aucune séance cette semaine.</Text></Page></Document>;
+  return (
+    <Document title={`Rapport de la semaine du ${dayLong(week.monday)}`} author="Yamoussoukro FC Féminin" subject="Programme et fiches de séance de la semaine" creator="YFC Centre de Haute Performance" producer="YFC Centre de Haute Performance" language="fr-FR">
+      <SheetPages d={sheets[0]} o={{ template: "semaine", size, orientation: "landscape", week, origin }} />
+      {sheets.map((d) => <SheetPages key={d.session.id} d={d} o={{ template: "complete", size, orientation: "portrait", origin }} />)}
     </Document>
   );
 }
