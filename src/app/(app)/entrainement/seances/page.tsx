@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { SessionRowActions } from "@/components/training/session-row-actions";
 
 export const metadata = { title: "Fiches de séance" };
 
@@ -28,6 +29,11 @@ export default async function SessionsPage({ searchParams }: PageProps<"/entrain
     .eq("season_id", scope.seasonId ?? "00000000-0000-0000-0000-000000000000");
   q = past ? q.lt("session_date", today).order("session_date", { ascending: false }) : q.gte("session_date", today).order("session_date");
   const { data } = await q.order("starts_at").limit(100);
+  const write = can(ctx, "planning.write");
+  const validate = can(ctx, "planning.validate");
+  // Mêmes règles que la fiche : un brouillon ou une séance soumise se modifie, une séance validée/publiée seulement par un valideur.
+  const isEditable = (st: string) => write && st !== "archive" && (!["valide", "publie"].includes(st) || validate);
+  const isDeletable = (st: string) => write && (st === "brouillon" || st === "soumis" || validate);
   return (
     <>
       <PageHeader eyebrow="Entraînement" title="Fiches de séance" description="Numérotation automatique par saison. Chaque séance suit le circuit Brouillon → Soumis → Validé → Publié → Archivé."
@@ -41,7 +47,7 @@ export default async function SessionsPage({ searchParams }: PageProps<"/entrain
       ) : (
         <Card>
           <Table>
-            <THead><TR><TH>N°</TH><TH>Date</TH><TH>Thème</TH><TH>Intensité</TH><TH>Contenu</TH><TH>Présences</TH><TH>Statut</TH></TR></THead>
+            <THead><TR><TH>N°</TH><TH>Date</TH><TH>Thème</TH><TH>Intensité</TH><TH>Contenu</TH><TH>Présences</TH><TH>Statut</TH><TH className="text-right">Actions</TH></TR></THead>
             <TBody>
               {(data ?? []).map((s) => {
                 const dur = (s.session_exercises ?? []).reduce((a, e) => a + (e.duration_min ?? 0), 0);
@@ -55,6 +61,7 @@ export default async function SessionsPage({ searchParams }: PageProps<"/entrain
                     <TD className="text-xs text-muted-foreground">{(s.session_exercises ?? []).length} exercice(s){dur ? ` · ${dur} min` : ""}</TD>
                     <TD className="text-xs">{(s.training_attendance ?? []).length ? `${present}/${(s.training_attendance ?? []).length}` : "—"}</TD>
                     <TD><Badge variant={workflowVariant(s.status)}>{WORKFLOW_LABELS[s.status]}</Badge></TD>
+                    <TD><SessionRowActions id={s.id} editable={isEditable(s.status)} deletable={isDeletable(s.status)} /></TD>
                   </TR>
                 );
               })}
