@@ -72,7 +72,11 @@ const st = StyleSheet.create({
 // ------------------------------------------------------------------ Éléments communs
 function pageDims(o: ExportOptions) {
   const base = o.size === "A3" ? { w: 842, h: 1191 } : { w: 595, h: 842 };
-  return o.orientation === "landscape" ? { w: base.h, h: base.w } : base;
+  const d = o.orientation === "landscape" ? { w: base.h, h: base.w } : base;
+  // Fiche sur une page : mise en page sur une feuille « virtuelle » plus grande (1/fit),
+  // ramenée ensuite au format réel (voir one-page.ts).
+  const f = o.fit && o.fit < 1 ? o.fit : 1;
+  return { w: Math.round(d.w / f), h: Math.round(d.h / f) };
 }
 const contentWidth = (o: ExportOptions) => pageDims(o).w - 56;
 
@@ -267,7 +271,7 @@ function Objectives({ d }: { d: SheetData }) {
   );
 }
 
-function Timeline({ d }: { d: SheetData }) {
+function Timeline({ d, compact = false }: { d: SheetData; compact?: boolean }) {
   const sched = computeSchedule(d.phases.map((p) => ({ id: p.id, duration_min: p.duration_min, items: p.items })));
   const s = d.session;
   const cols = [0.2, 0.14, 0.46, 0.2];
@@ -285,10 +289,10 @@ function Timeline({ d }: { d: SheetData }) {
           const dur = i ? itemDuration(i) : null;
           return (
             <View key={`${p.id}-${k}`} style={[st.row, { backgroundColor: pi % 2 ? SOFT : "#ffffff" }]} wrap={false}>
-              <View style={[st.cell, { width: `${cols[0] * 100}%` }]}>{k === 0 ? <><Text style={{ fontWeight: 700 }}>{p.title}</Text>{p.block ? <Text style={st.muted}>{BLOCK_LABELS[p.block]}</Text> : null}</> : null}</View>
+              <View style={[st.cell, compact ? { paddingVertical: 2 } : {}, { width: `${cols[0] * 100}%` }]}>{k === 0 ? <><Text style={{ fontWeight: 700 }}>{p.title}</Text>{p.block && !compact ? <Text style={st.muted}>{BLOCK_LABELS[p.block]}</Text> : null}</> : null}</View>
               <Text style={[st.cell, { width: `${cols[1] * 100}%` }]}>{s.starts_at ? `${clockAt(s.starts_at, it?.start ?? t.start)} – ${clockAt(s.starts_at, it?.end ?? t.end)}` : ""}</Text>
               <View style={[st.cell, { width: `${cols[2] * 100}%` }]}>
-                {i ? <><Text style={{ fontWeight: 600 }}>{i.exercise.title}</Text><Text style={st.muted}>{CATEGORY_LABELS[i.exercise.category]}{i.exercise.players_count ? ` · ${i.exercise.players_count}` : ""}{i.exercise.dimensions ? ` · ${i.exercise.dimensions}` : ""}</Text></> : <Text style={st.muted}>{p.notes ?? "—"}</Text>}
+                {i ? <><Text style={{ fontWeight: 600 }}>{i.exercise.title}</Text>{compact ? null : <Text style={st.muted}>{CATEGORY_LABELS[i.exercise.category]}{i.exercise.players_count ? ` · ${i.exercise.players_count}` : ""}{i.exercise.dimensions ? ` · ${i.exercise.dimensions}` : ""}</Text>}</> : <Text style={st.muted}>{p.notes ?? "—"}</Text>}
               </View>
               <Text style={[st.cell, { width: `${cols[3] * 100}%`, borderRightWidth: 0 }]}>
                 {i && dur ? `${(i.series ?? 1) > 1 ? `${i.series} × ` : ""}${i.duration_min ?? "?"} min${i.recovery_sec ? ` · récup. ${i.recovery_sec} s` : ""}${i.pause_after_min ? ` · pause ${i.pause_after_min} min` : ""}` : fmtMin(t.total)}
@@ -302,8 +306,17 @@ function Timeline({ d }: { d: SheetData }) {
   );
 }
 
-function Equipment({ d }: { d: SheetData }) {
+function Equipment({ d, inline = false }: { d: SheetData; inline?: boolean }) {
   if (!d.equipment.length && !d.session.legacy_equipment) return null;
+  if (inline) {
+    return (
+      <View wrap={false}>
+        <Text style={st.h2}>Matériel</Text>
+        <Text>{d.equipment.map((e) => `${e.quantity} × ${e.item}`).join(" · ")}</Text>
+        {d.session.legacy_equipment ? <Text style={st.muted}>{d.session.legacy_equipment}</Text> : null}
+      </View>
+    );
+  }
   return (
     <View wrap={false}>
       <Text style={st.h2}>Matériel</Text>
@@ -345,15 +358,15 @@ function ExerciseTexts({ item, compact = false }: { item: SheetItem; compact?: b
   );
 }
 
-function ExerciseHead({ d, item, phase, index }: { d: SheetData; item: SheetItem; phase: SheetPhase; index: number }) {
+function ExerciseHead({ d, item, phase, index, compact = false }: { d: SheetData; item: SheetItem; phase: SheetPhase; index: number; compact?: boolean }) {
   const sched = computeSchedule(d.phases.map((p) => ({ id: p.id, duration_min: p.duration_min, items: p.items })));
   const t = sched.phases.flatMap((p) => p.items).find((x) => x.id === item.id);
   const s = d.session;
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: NAVY, color: "#ffffff", padding: 5, borderRadius: 3, marginBottom: 5 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: NAVY, color: "#ffffff", padding: compact ? 3.5 : 5, borderRadius: 3, marginBottom: compact ? 4 : 5 }}>
       <Text style={{ fontFamily: "Barlow", fontWeight: 800, fontSize: 16, color: PINK, marginRight: 7, lineHeight: 1 }}>{index}</Text>
       <View style={{ flex: 1 }}>
-        <Text style={{ fontWeight: 700, fontSize: 10 }}>{item.exercise.title}</Text>
+        <Text style={{ fontWeight: 700, fontSize: compact ? 8.5 : 10 }}>{item.exercise.title}</Text>
         <Text style={{ fontSize: 7, color: "#C9D1E0" }}>{phase.title} · {CATEGORY_LABELS[item.exercise.category]}</Text>
       </View>
       <Text style={{ fontSize: 8, fontWeight: 600, textAlign: "right" }}>
@@ -364,13 +377,13 @@ function ExerciseHead({ d, item, phase, index }: { d: SheetData; item: SheetItem
   );
 }
 
-function Signatures() {
+function Signatures({ compact = false }: { compact?: boolean }) {
   return (
-    <View style={{ flexDirection: "row", gap: 10, marginTop: 14 }} wrap={false}>
+    <View style={{ flexDirection: "row", gap: 10, marginTop: compact ? 8 : 14 }} wrap={false}>
       {["Préparée par", "Validée par (entraîneur principal)", "Direction sportive"].map((l) => (
-        <View key={l} style={[st.box, { flex: 1, height: 58 }]}>
+        <View key={l} style={[st.box, { flex: 1, height: compact ? 44 : 58 }]}>
           <Text style={st.label}>{l}</Text>
-          <Text style={[st.muted, { marginTop: 30, fontSize: 6.5 }]}>Nom, date et signature</Text>
+          <Text style={[st.muted, { marginTop: compact ? 18 : 30, fontSize: 6.5 }]}>Nom, date et signature</Text>
         </View>
       ))}
     </View>
@@ -465,28 +478,37 @@ export function SheetPages({ d, o }: { d: SheetData; o: ExportOptions }) {
 
   let body: React.ReactNode;
   if (o.template === "complete") {
+    // Fiche complète sur UNE page : informations, objectifs, déroulé, exercices en deux colonnes
+    // (schéma + consignes essentielles), présences, évaluation et signatures. Si le contenu
+    // déborde, la page est réduite d'un seul bloc (fitOnePage) au lieu de passer à la page 2.
+    const dims = pageDims(o);
+    const colW = (W - 8) / 2;
     body = (
-      <Page {...pageProps}>
+      <Page size={[dims.w, dims.h]} style={st.page}>
         <Header d={d} o={o} title={title} />
         <Title d={d} />
-        <Info items={sessionInfo(d, total)} cols={landscape ? 6 : 4} />
-        <Objectives d={d} />
-        <Timeline d={d} />
-        <Equipment d={d} />
-        {items.length ? <Text style={st.h2} minPresenceAhead={200}>Exercices</Text> : null}
-        {items.map(({ item, phase }, k) => (
-          <View key={item.id} style={{ marginBottom: 10 }} wrap={false} minPresenceAhead={120}>
-            <ExerciseHead d={d} item={item} phase={phase} index={k + 1} />
-            <View style={{ flexDirection: "row", gap: 10 }}>
-              <DiagramOrImage d={d} item={item} width={W * 0.48} maxHeight={landscape ? 300 : 260} />
-              <View style={{ flex: 1 }}><ExerciseTexts item={item} compact /></View>
+        <Info items={sessionInfo(d, total)} cols={landscape ? 7 : 5} />
+        <View style={{ flexDirection: "row", gap: 12 }}>
+          <View style={{ flex: 1.15 }}><Objectives d={d} /></View>
+          <View style={{ flex: 1 }}><Equipment d={d} inline /></View>
+        </View>
+        <Timeline d={d} compact />
+        {items.length ? <Text style={st.h2}>Exercices</Text> : null}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" }}>
+          {items.map(({ item, phase }, k) => (
+            <View key={item.id} style={{ width: colW, marginBottom: 6, borderWidth: 0.6, borderColor: LINE, borderRadius: 3 }} wrap={false}>
+              <ExerciseHead d={d} item={item} phase={phase} index={k + 1} compact />
+              <View style={{ flexDirection: "row", gap: 5, paddingHorizontal: 4, paddingBottom: 4 }}>
+                <DiagramOrImage d={d} item={item} width={colW * 0.47} maxHeight={150} />
+                <View style={{ flex: 1, fontSize: 7, lineHeight: 1.25 }}><ExerciseTexts item={item} compact /></View>
+              </View>
             </View>
-          </View>
-        ))}
+          ))}
+        </View>
         <Attendance d={d} detailed={false} />
         <Evaluation d={d} />
         {d.session.notes ? <><Text style={st.h2}>Remarques</Text><Text>{d.session.notes}</Text></> : null}
-        <Signatures />
+        <Signatures compact />
         <Footer d={d} />
       </Page>
     );
@@ -604,12 +626,12 @@ export function SheetDocument({ d, o }: { d: SheetData; o: ExportOptions }) {
 }
 
 /** Rapport complet de la semaine : programme (paysage) puis la fiche complète de chaque séance. */
-export function WeekReportDocument({ sheets, week, size, origin }: { sheets: SheetData[]; week: NonNullable<ExportOptions["week"]>; size: ExportOptions["size"]; origin: string }) {
+export function WeekReportDocument({ sheets, fits, week, size, origin }: { sheets: SheetData[]; fits?: number[]; week: NonNullable<ExportOptions["week"]>; size: ExportOptions["size"]; origin: string }) {
   if (!sheets.length) return <Document><Page size={size} style={st.page}><Text>Aucune séance cette semaine.</Text></Page></Document>;
   return (
     <Document title={`Rapport de la semaine du ${dayLong(week.monday)}`} author="Yamoussoukro FC Féminin" subject="Programme et fiches de séance de la semaine" creator="YFC Centre de Haute Performance" producer="YFC Centre de Haute Performance" language="fr-FR">
       <SheetPages d={sheets[0]} o={{ template: "semaine", size, orientation: "landscape", week, origin }} />
-      {sheets.map((d) => <SheetPages key={d.session.id} d={d} o={{ template: "complete", size, orientation: "portrait", origin }} />)}
+      {sheets.map((d, k) => <SheetPages key={d.session.id} d={d} o={{ template: "complete", size, orientation: "portrait", origin, fit: fits?.[k] }} />)}
     </Document>
   );
 }
