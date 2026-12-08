@@ -75,7 +75,7 @@ function pageDims(o: ExportOptions) {
   const d = o.orientation === "landscape" ? { w: base.h, h: base.w } : base;
   // Fiche sur une page : mise en page sur une feuille « virtuelle » plus grande (1/fit),
   // ramenée ensuite au format réel (voir one-page.ts).
-  const f = o.fit && o.fit < 1 ? o.fit : 1;
+  const f = o.fit && o.fit > 0 ? o.fit : 1;
   return { w: Math.round(d.w / f), h: Math.round(d.h / f) };
 }
 const contentWidth = (o: ExportOptions) => pageDims(o).w - 56;
@@ -333,8 +333,23 @@ function Equipment({ d, inline = false }: { d: SheetData; inline?: boolean }) {
   );
 }
 
-function ExerciseTexts({ item, compact = false }: { item: SheetItem; compact?: boolean }) {
+function ExerciseTexts({ item, compact = false, inline = false }: { item: SheetItem; compact?: boolean; inline?: boolean }) {
   const e = item.exercise;
+  if (inline) {
+    // Libellé en début de paragraphe (gagne une ligne par rubrique, texte plus grand).
+    const rows: [string, string | null | undefined][] = [
+      ["Objectif", e.objective], ["Organisation", e.organisation], ["Consignes", e.instructions],
+      ["Points de coaching", e.coaching_points], ["Critères de réussite", e.success_criteria], ["Précisions du jour", item.notes],
+    ];
+    return (
+      <View>
+        {rows.filter(([, v]) => v).map(([k, v]) => (
+          <Text key={k} style={{ marginBottom: 2.5 }}><Text style={{ fontWeight: 700, color: PINK_TEXT }}>{k} : </Text>{v}</Text>
+        ))}
+        {e.equipment ? <Text style={st.muted}><Text style={{ fontWeight: 700 }}>Matériel : </Text>{e.equipment}</Text> : null}
+      </View>
+    );
+  }
   return (
     <View>
       <Para label="Objectif" text={e.objective} />
@@ -465,6 +480,150 @@ function Evaluation({ d }: { d: SheetData }) {
   );
 }
 
+
+// ------------------------------------------------------------------ Fiche complète : habillage « club pro »
+function ProHeader({ d, o }: { d: SheetData; o: ExportOptions }) {
+  const s = d.session;
+  return (
+    <View fixed style={{ position: "absolute", top: 0, left: 0, right: 0, height: 66, backgroundColor: NAVY, flexDirection: "row", alignItems: "center", paddingHorizontal: 22 }}>
+      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 3, backgroundColor: PINK }} />
+      <Image src={`${o.origin}/brand/logo-officiel-yfc.png`} style={{ width: 46, height: 46, objectFit: "contain" }} />
+      <View style={{ flex: 1, marginLeft: 10 }}>
+        <Text style={{ fontFamily: "Barlow", fontWeight: 800, fontSize: 17, color: "#ffffff", letterSpacing: 0.6, lineHeight: 1.1 }}>YAMOUSSOUKRO FC FÉMININ</Text>
+        <Text style={{ fontSize: 6.8, fontWeight: 700, color: PINK, letterSpacing: 1.8 }}>CENTRE DE HAUTE PERFORMANCE · FICHE DE SÉANCE</Text>
+      </View>
+      <View style={{ alignItems: "flex-end" }}>
+        <Text style={{ fontFamily: "Barlow", fontWeight: 800, fontSize: 20, color: "#ffffff", lineHeight: 1 }}>SÉANCE N°{s.number}</Text>
+        <Text style={{ fontSize: 7.5, color: "#C9D1E0", marginTop: 2 }}>{cap(dayLong(s.session_date))}{d.club.season ? ` · Saison ${d.club.season}` : ""}</Text>
+      </View>
+    </View>
+  );
+}
+
+function ProTitle({ d, total }: { d: SheetData; total: number }) {
+  const s = d.session;
+  const load = plannedLoad(s.planned_rpe, total);
+  const chips: [string, string | null][] = [
+    ["Durée", total ? fmtMin(total) : null],
+    ["Intensité", s.intensity ? INTENSITY_LABELS[s.intensity] : null],
+    ["RPE prévu", s.planned_rpe ? `${s.planned_rpe}/10` : null],
+    ["Charge", load ? `${load} UA` : null],
+    ["Match", s.match_ref],
+  ];
+  return (
+    <View style={{ flexDirection: "row", alignItems: "flex-end", marginBottom: 6 }}>
+      <View style={{ flex: 1, borderLeftWidth: 4, borderLeftColor: PINK, paddingLeft: 8 }}>
+        <Text style={{ fontFamily: "Barlow", fontWeight: 800, fontSize: 24, textTransform: "uppercase", lineHeight: 1 }}>{s.theme ?? "Séance d'entraînement"}</Text>
+        {s.sub_theme ? <Text style={{ fontSize: 10, fontWeight: 600, color: PINK_TEXT, marginTop: 2 }}>{s.sub_theme}</Text> : null}
+      </View>
+      <View style={{ flexDirection: "row", gap: 4 }}>
+        {chips.filter(([, v]) => v).map(([k, v]) => (
+          <View key={k} style={{ backgroundColor: NAVY, borderRadius: 3, paddingHorizontal: 6, paddingVertical: 3, alignItems: "center" }}>
+            <Text style={{ fontSize: 5.8, color: "#C9D1E0", fontWeight: 700, letterSpacing: 0.6, textTransform: "uppercase" }}>{k}</Text>
+            <Text style={{ fontSize: 9, color: "#ffffff", fontWeight: 700 }}>{v}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function ProInfo({ d }: { d: SheetData }) {
+  const s = d.session;
+  const items: [string, string | null | undefined][] = [
+    ["Horaire", [hm(s.starts_at), hm(s.ends_at)].filter(Boolean).join(" – ") || null],
+    ["Lieu", s.location], ["Responsable", s.responsible], ["Groupe", s.audience],
+    ["Système", s.game_system], ["Période", s.period], ["Terrain", s.pitch_condition], ["Météo", s.weather],
+  ];
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", backgroundColor: SOFT, borderRadius: 3, paddingVertical: 4, paddingHorizontal: 2, marginBottom: 2 }}>
+      {items.filter(([, v]) => v).map(([k, v]) => (
+        <View key={k} style={{ paddingHorizontal: 6, paddingVertical: 2, maxWidth: "50%" }}>
+          <Text style={st.label}>{k}</Text>
+          <Text style={{ fontSize: 8.5, fontWeight: 600 }}>{v}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function ProH2({ children }: { children: React.ReactNode }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", marginTop: 8, marginBottom: 4 }} minPresenceAhead={40}>
+      <View style={{ width: 4, height: 11, backgroundColor: PINK, marginRight: 5 }} />
+      <Text style={{ fontFamily: "Barlow", fontWeight: 700, fontSize: 12, textTransform: "uppercase", letterSpacing: 0.4 }}>{children}</Text>
+      <View style={{ flex: 1, height: 0.8, backgroundColor: LINE, marginLeft: 6 }} />
+    </View>
+  );
+}
+
+function ProObjectives({ d }: { d: SheetData }) {
+  const s = d.session;
+  return (
+    <View style={{ flexDirection: "row", gap: 12 }}>
+      <View style={{ flex: 1.4 }}>
+        <ProH2>Objectifs</ProH2>
+        {s.main_objective ? <Text style={{ fontSize: 9.5, fontWeight: 600, marginBottom: 3 }}>{s.main_objective}</Text> : null}
+        {s.specific_objectives.map((x, k) => (
+          <View key={k} style={{ flexDirection: "row", marginBottom: 1.5 }}>
+            <Text style={{ width: 12, fontWeight: 700, color: PINK_TEXT }}>{k + 1}.</Text>
+            <Text style={{ flex: 1 }}>{x}</Text>
+          </View>
+        ))}
+        {s.secondary_objectives ? <Text style={[st.muted, { marginTop: 2 }]}>Secondaires : {s.secondary_objectives}</Text> : null}
+      </View>
+      {d.equipment.length || s.legacy_equipment ? (
+        <View style={{ flex: 1 }}>
+          <ProH2>Matériel</ProH2>
+          <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+            {d.equipment.map((e) => (
+              <View key={e.item} style={{ width: "50%", flexDirection: "row", alignItems: "center", marginBottom: 2 }}>
+                <Text style={{ fontWeight: 700, color: PINK_TEXT, width: 18, textAlign: "right", marginRight: 4 }}>{e.quantity}</Text>
+                <Text>{e.item}</Text>
+              </View>
+            ))}
+          </View>
+          {s.legacy_equipment ? <Text style={st.muted}>{s.legacy_equipment}</Text> : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function ProExerciseHead({ d, item, phase, index }: { d: SheetData; item: SheetItem; phase: SheetPhase; index: number }) {
+  const sched = computeSchedule(d.phases.map((p) => ({ id: p.id, duration_min: p.duration_min, items: p.items })));
+  const t = sched.phases.flatMap((p) => p.items).find((x) => x.id === item.id);
+  const s = d.session;
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: NAVY, paddingVertical: 4, paddingHorizontal: 5, borderTopLeftRadius: 3, borderTopRightRadius: 3 }}>
+      <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: PINK, alignItems: "center", justifyContent: "center", marginRight: 6 }}>
+        <Text style={{ fontFamily: "Barlow", fontWeight: 800, fontSize: 12, color: "#ffffff", lineHeight: 1 }}>{index}</Text>
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontWeight: 700, fontSize: 9.5, color: "#ffffff" }}>{item.exercise.title}</Text>
+        <Text style={{ fontSize: 7, color: "#C9D1E0" }}>{phase.title} · {CATEGORY_LABELS[item.exercise.category]}{item.exercise.players_count ? ` · ${item.exercise.players_count}` : ""}{item.exercise.dimensions ? ` · ${item.exercise.dimensions}` : ""}</Text>
+      </View>
+      <View style={{ alignItems: "flex-end", marginLeft: 4 }}>
+        {s.starts_at && t ? <Text style={{ fontSize: 8, fontWeight: 700, color: "#ffffff" }}>{clockAt(s.starts_at, t.start)} – {clockAt(s.starts_at, t.end)}</Text> : null}
+        <Text style={{ fontSize: 7.5, color: PINK, fontWeight: 700 }}>{(item.series ?? 1) > 1 ? `${item.series} × ` : ""}{item.duration_min ?? "?"} min{item.recovery_sec && (item.series ?? 1) > 1 ? ` · récup. ${item.recovery_sec} s` : ""}</Text>
+      </View>
+    </View>
+  );
+}
+
+function ProSignatures() {
+  return (
+    <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }} wrap={false}>
+      {["Préparée par", "Validée par l'entraîneur principal", "Direction sportive"].map((l) => (
+        <View key={l} style={{ flex: 1, height: 38, borderTopWidth: 1.5, borderTopColor: NAVY, paddingTop: 3 }}>
+          <Text style={st.label}>{l}</Text>
+          <Text style={[st.muted, { marginTop: 18, fontSize: 6.5 }]}>Nom, date et signature</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 // ------------------------------------------------------------------ Modèles
 /** Pages d'un modèle de fiche (sans le document), pour les assembler dans un rapport. */
 export function SheetPages({ d, o }: { d: SheetData; o: ExportOptions }) {
@@ -478,37 +637,38 @@ export function SheetPages({ d, o }: { d: SheetData; o: ExportOptions }) {
 
   let body: React.ReactNode;
   if (o.template === "complete") {
-    // Fiche complète sur UNE page : informations, objectifs, déroulé, exercices en deux colonnes
-    // (schéma + consignes essentielles), présences, évaluation et signatures. Si le contenu
-    // déborde, la page est réduite d'un seul bloc (fitOnePage) au lieu de passer à la page 2.
+    // Fiche complète sur UNE page, habillage « club pro » : bandeau, titre et repères clés,
+    // informations, objectifs et matériel, puis exercices en deux colonnes avec un grand
+    // schéma et le texte en 9 pt. L'échelle (findFit) agrandit la fiche pour remplir la page
+    // A4, ou la réduit juste assez pour qu'elle tienne sur une page.
     const dims = pageDims(o);
-    const colW = (W - 8) / 2;
+    // Colonnes de largeur fixe (en points) : quand la page est réduite, la feuille virtuelle
+    // s'élargit et accueille une 3e colonne au lieu d'agrandir les schémas.
+    const baseCol = (pageDims({ ...o, fit: 1 }).w - 44 - 10) / 2;
+    const nCols = Math.max(2, Math.floor((dims.w - 44 + 10) / (baseCol + 10)));
+    const colW = (dims.w - 44 - 10 * (nCols - 1)) / nCols;
     body = (
-      <Page size={[dims.w, dims.h]} style={st.page}>
-        <Header d={d} o={o} title={title} />
-        <Title d={d} />
-        <Info items={sessionInfo(d, total)} cols={landscape ? 7 : 5} />
-        <View style={{ flexDirection: "row", gap: 12 }}>
-          <View style={{ flex: 1.15 }}><Objectives d={d} /></View>
-          <View style={{ flex: 1 }}><Equipment d={d} inline /></View>
-        </View>
-        <Timeline d={d} compact />
-        {items.length ? <Text style={st.h2}>Exercices</Text> : null}
-        <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" }}>
+      <Page size={[dims.w, dims.h]} style={[st.page, { paddingTop: 78, paddingHorizontal: 22, paddingBottom: 36 }]}>
+        <ProHeader d={d} o={o} />
+        <ProTitle d={d} total={total} />
+        <ProInfo d={d} />
+        <ProObjectives d={d} />
+        {items.length ? <ProH2>Exercices · {fmtMin(total)}</ProH2> : null}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
           {items.map(({ item, phase }, k) => (
-            <View key={item.id} style={{ width: colW, marginBottom: 6, borderWidth: 0.6, borderColor: LINE, borderRadius: 3 }} wrap={false}>
-              <ExerciseHead d={d} item={item} phase={phase} index={k + 1} compact />
-              <View style={{ flexDirection: "row", gap: 5, paddingHorizontal: 4, paddingBottom: 4 }}>
-                <DiagramOrImage d={d} item={item} width={colW * 0.47} maxHeight={150} />
-                <View style={{ flex: 1, fontSize: 7, lineHeight: 1.25 }}><ExerciseTexts item={item} compact /></View>
+            <View key={item.id} style={{ width: colW, marginBottom: -2, borderWidth: 0.8, borderColor: LINE, borderRadius: 3, backgroundColor: "#ffffff" }} wrap={false}>
+              <ProExerciseHead d={d} item={item} phase={phase} index={k + 1} />
+              <View style={{ alignItems: "center", paddingHorizontal: 5, paddingTop: 5 }}>
+                <DiagramOrImage d={d} item={item} width={colW - 10} maxHeight={baseCol * 0.72} />
               </View>
+              <View style={{ paddingHorizontal: 6, paddingTop: 5, paddingBottom: 5, fontSize: 9, lineHeight: 1.3 }}><ExerciseTexts item={item} compact inline /></View>
             </View>
           ))}
         </View>
         <Attendance d={d} detailed={false} />
         <Evaluation d={d} />
-        {d.session.notes ? <><Text style={st.h2}>Remarques</Text><Text>{d.session.notes}</Text></> : null}
-        <Signatures compact />
+        {d.session.notes ? <><ProH2>Remarques</ProH2><Text>{d.session.notes}</Text></> : null}
+        <ProSignatures />
         <Footer d={d} />
       </Page>
     );
