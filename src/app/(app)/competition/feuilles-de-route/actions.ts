@@ -6,7 +6,7 @@ import { z } from "zod";
 import { requirePermission } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getRoadmap, infoFromMatch } from "@/lib/roadmap/data";
-import { ICON_KEYS, defaultDesign, defaultInfo, defaultItems, normalizeDesign, normalizeInfo, type RoadmapItem } from "@/lib/roadmap/model";
+import { ICON_KEYS, defaultDesign, defaultInfo, defaultItems, normalizeDesign, normalizeInfo, MAX_DAY_OFFSET, MIN_DAY_OFFSET, type RoadmapItem } from "@/lib/roadmap/model";
 
 const LIST = "/competition/feuilles-de-route";
 
@@ -17,6 +17,7 @@ const itemSchema = z.object({
   location: z.string().max(80).default(""),
   icon: z.enum(ICON_KEYS),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable(),
+  dayOffset: z.number().int().min(MIN_DAY_OFFSET).max(MAX_DAY_OFFSET).default(0),
 });
 
 const saveSchema = z.object({
@@ -86,7 +87,7 @@ async function insertItems(clubId: string, roadmapId: string, items: RoadmapItem
   const supabase = await createClient();
   await supabase.from("match_roadmap_items").insert(items.map((i, k) => ({
     club_id: clubId, roadmap_id: roadmapId, position: k, time: i.time, label: i.label,
-    description: i.description || null, location: i.location || null, icon: i.icon, color: i.color,
+    description: i.description || null, location: i.location || null, icon: i.icon, color: i.color, day_offset: i.dayOffset || 0,
   })));
 }
 

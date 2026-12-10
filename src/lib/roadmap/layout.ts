@@ -11,7 +11,7 @@
  * 3 programme (gauche, 35 %) + photographie (droite, 65 %), 4 pied de page.
  */
 import {
-  CLUB_LOGO, CLUB_SYMBOL, FORMATS, dateLabel, designKey, matchdayShort, timeLabel,
+  CLUB_LOGO, CLUB_SYMBOL, FORMATS, dateLabel, designKey, isMultiDay, matchdayShort, programDays, timeLabel,
   type El, type ElPatch, type FontKey, type ImageEl, type Palette, type RoadmapDesign, type RoadmapInfo, type RoadmapItem,
   type ShapeEl, type TemplateKey, type TextEl, type TimelineEl, type TimelineStyle,
 } from "./model";
@@ -213,7 +213,7 @@ export function baseScene(info: RoadmapInfo, items: RoadmapItem[], design: Roadm
   const rw = W - pad - rx;
   const clubS = r(hdrH * 0.24);
   image({ id: "club-logo", name: "Logo Yamoussoukro FC", x: rx, y: top, w: clubS, h: clubS, src: CLUB_LOGO, fit: "contain", round: true, bg: "#FFFFFF", border: `${Math.max(2, r(3 * u))}px solid ${th.logoRing}` });
-  text({ id: "club-name", name: "Nom du club", bind: "clubName", text: info.clubName, x: rx + clubS + r(14 * u), y: top, w: rw - clubS - r(14 * u) - (th.slashes ? r(W * 0.12) : 0), h: r(clubS * 0.6), size: r(clubS * 0.5), color: th.text, upper: true, italic: design.template === "elite" });
+  text({ id: "club-name", nowrap: true, name: "Nom du club", bind: "clubName", text: info.clubName, x: rx + clubS + r(14 * u), y: top, w: rw - clubS - r(14 * u) - (th.slashes ? r(W * 0.12) : 0), h: r(clubS * 0.6), size: r(clubS * 0.5), color: th.text, upper: true, italic: design.template === "elite" });
   text({ id: "club-tagline", nowrap: true, name: "Mention High Performance Center", bind: "clubTagline", text: info.clubTagline, x: rx + clubS + r(14 * u), y: top + r(clubS * 0.6), w: rw - clubS - r(14 * u) - (th.slashes ? r(W * 0.12) : 0), h: r(clubS * 0.38), size: r(clubS * 0.3), weight: 600, color: design.template === "institutional" ? p.royal : th.muted, upper: true, spacing: 2, italic: design.template === "elite" });
   const titleY = top + clubS + r(hdrH * 0.05);
   const titleH = r(hdrH * 0.34);
@@ -257,12 +257,13 @@ export function baseScene(info: RoadmapInfo, items: RoadmapItem[], design: Roadm
   text({ id: "kickoff", nowrap: true, name: "Heure du coup d'envoi", text: timeLabel(info.kickoff) || "--H--", x: stripX + stripW - koW - r(6 * u), y: stripY, w: koW, h: stripH, size: r(stripH * 0.62), color: th.stripText, icon: "horloge", iconColor: p.accent, align: "center" });
 
   // ---------------------------------------------------------------- Zone 3 — programme + photo
-  const n = Math.max(1, items.length);
+  // Programme sur plusieurs jours : chaque jour ajoute un en-tête daté (≈ 0,62 ligne).
+  const n = Math.max(1, items.length + (isMultiDay(items) ? programDays(items).length * 0.62 : 0));
   const tabH = r(Math.min(64 * u, z3H * 0.11));
   const tlArea = z3Y + r(z3H * 0.03) + tabH + r(14 * u);
   const tlAvail = z3Y + z3H - tlArea - r(18 * u);
   // Lignes plafonnées : un programme court reste compact (centré verticalement), un long se resserre.
-  const tlH = Math.min(tlAvail, r(Math.max(1, items.length) * 175 * u));
+  const tlH = Math.min(tlAvail, r(n * 175 * u));
   const tlTop = tlArea + r((tlAvail - tlH) / 2);
   const oneColRow = tlAvail / n;
   const columns: 1 | 2 = oneColRow < 58 * u && n > 6 ? 2 : 1;
@@ -296,7 +297,7 @@ export function baseScene(info: RoadmapInfo, items: RoadmapItem[], design: Roadm
   image({ id: "footer-symbol", name: "Symbole du club", x: pad, y: footY + r((footH - symS) / 2), w: symS, h: symS, src: design.template === "women" || design.template === "institutional" ? CLUB_LOGO : CLUB_SYMBOL, fit: "contain" });
   const fx = pad + symS + r(18 * u);
   const fw = r(W * 0.5) - fx - r(10 * u);
-  text({ id: "footer-name", name: "Nom du club (pied de page)", bind: "clubName", text: info.clubName, x: fx, y: footY + r(footH * 0.16), w: fw, h: r(footH * 0.42), size: r(footH * 0.36), color: th.footText, upper: true, italic: design.template === "elite" });
+  text({ id: "footer-name", nowrap: true, name: "Nom du club (pied de page)", bind: "clubName", text: info.clubName, x: fx, y: footY + r(footH * 0.16), w: fw, h: r(footH * 0.42), size: r(footH * 0.36), color: th.footText, upper: true, italic: design.template === "elite" });
   text({ id: "footer-tagline", nowrap: true, name: "High Performance Center (pied de page)", bind: "clubTagline", text: info.clubTagline, x: fx, y: footY + r(footH * 0.6), w: fw, h: r(footH * 0.26), size: r(footH * 0.2), weight: 600, color: design.template === "women" ? p.accent : th.footText, upper: true, spacing: 3, bg: design.template === "elite" ? p.accent : undefined, hug: true, pad: design.template === "elite" ? r(10 * u) : undefined, font: "inter" });
   text({ id: "slogan", name: "Slogan", bind: "slogan", text: info.slogan, x: r(W * 0.6), y: footY + r(footH * 0.14), w: W - pad - r(W * 0.6), h: r(footH * 0.72), size: r(footH * 0.3), weight: 700, color: th.sloganColor, italic: true, align: "right", lineHeight: 1.05 });
 

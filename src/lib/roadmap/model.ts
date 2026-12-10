@@ -59,6 +59,8 @@ export type RoadmapItem = {
   icon: IconKey;
   /** Couleur d'accent de l'activité (#RRGGBB) ; null = couleur du modèle. */
   color: string | null;
+  /** Jour de l'activité par rapport au match : 0 = jour du match, -1 = veille, +1 = lendemain… */
+  dayOffset: number;
 };
 
 /** Bibliothèque d'activités prédéfinies. */
@@ -262,7 +264,7 @@ export const newId = () => `a${Date.now().toString(36)}${(seq++).toString(36)}${
 export function defaultItems(kickoff: string): RoadmapItem[] {
   const ko = /^\d{2}:\d{2}$/.test(kickoff) ? kickoff : "16:00";
   const at = (min: number) => addMinutes(ko, min);
-  const mk = (time: string, label: string, icon: IconKey): RoadmapItem => ({ id: newId(), time, label, description: "", location: "", icon, color: null });
+  const mk = (time: string, label: string, icon: IconKey): RoadmapItem => ({ id: newId(), time, label, description: "", location: "", icon, color: null, dayOffset: 0 });
   return [
     mk(at(-150), "Départ du club", "depart"),
     mk(at(-120), "Arrivée au stade", "arrivee"),
@@ -295,15 +297,68 @@ export function matchdayShort(matchday: string) {
 }
 
 /** Activité « coup d'envoi » (mise en valeur sur l'affiche). */
-export function isKickoff(item: Pick<RoadmapItem, "icon" | "label" | "time">, kickoff: string) {
+export function isKickoff(item: Pick<RoadmapItem, "icon" | "label" | "time"> & { dayOffset?: number }, kickoff: string) {
+  if (item.dayOffset) return false;
   return item.icon === "coup_envoi" || /coup d.envoi/i.test(item.label) || (!!kickoff && item.time === kickoff && item.icon !== "fin");
 }
 
+// ----------------------------------------------------------------- Programme sur plusieurs jours
+export const DAY_OFFSETS = [-3, -2, -1, 0, 1] as const;
+export const MIN_DAY_OFFSET = -7;
+export const MAX_DAY_OFFSET = 7;
+
+/** Date (AAAA-MM-JJ) d'une activité : date du match décalée de « offset » jours ; "" si la date du match manque. */
+export function itemDate(matchDate: string, offset: number) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(matchDate)) return "";
+  const d = new Date(`${matchDate}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + offset);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Nom du jour relatif au match : « Jour du match », « Veille du match », « J-2 », « Lendemain »… */
+export function relativeDayLabel(offset: number) {
+  if (offset === 0) return "Jour du match";
+  if (offset === -1) return "Veille du match";
+  if (offset === 1) return "Lendemain du match";
+  return offset < 0 ? `J${offset}` : `J+${offset}`;
+}
+
+const fmtDayShort = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit", timeZone: "UTC" });
+const fmtDayLong = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+
+/** Libellé de saisie : « Ven. 11/12 · Veille du match ». */
+export function dayOptionLabel(matchDate: string, offset: number) {
+  const iso = itemDate(matchDate, offset);
+  const rel = relativeDayLabel(offset);
+  return iso ? `${cap(fmtDayShort.format(new Date(`${iso}T12:00:00Z`)))} · ${rel}` : rel;
+}
+
+/** En-tête d'un jour sur l'affiche : « Vendredi 11 décembre ». */
+export function dayHeading(matchDate: string, offset: number) {
+  const iso = itemDate(matchDate, offset);
+  return iso ? cap(fmtDayLong.format(new Date(`${iso}T12:00:00Z`))) : relativeDayLabel(offset);
+}
+
+/** Programme regroupé par jour (ordre des jours chronologique, ordre de saisie conservé dans chaque jour). */
+export function programDays(items: RoadmapItem[]): { offset: number; items: RoadmapItem[] }[] {
+  const map = new Map<number, RoadmapItem[]>();
+  for (const it of items) {
+    const o = it.dayOffset || 0;
+    if (!map.has(o)) map.set(o, []);
+    map.get(o)!.push(it);
+  }
+  return [...map.entries()].sort((a, b) => a[0] - b[0]).map(([offset, list]) => ({ offset, items: list }));
+}
+
+/** Le programme couvre-t-il un autre jour que celui du match ? (affichage des dates sur l'affiche) */
+export const isMultiDay = (items: RoadmapItem[]) => items.some((i) => (i.dayOffset || 0) !== 0);
+
 /** Écart avec le coup d'envoi, façon « H-2:30 » (modèle Performance). */
-export function countdown(time: string, kickoff: string) {
+export function countdown(time: string, kickoff: string, dayOffset = 0) {
   if (!/^\d{2}:\d{2}$/.test(time) || !/^\d{2}:\d{2}$/.test(kickoff)) return "";
   const toMin = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
-  const d = toMin(time) - toMin(kickoff);
+  const d = toMin(time) - toMin(kickoff) + dayOffset * 1440;
   if (d === 0) return "KO";
   const a = Math.abs(d);
   return `H${d < 0 ? "-" : "+"}${Math.floor(a / 60)}:${String(a % 60).padStart(2, "0")}`;

@@ -74,7 +74,7 @@ const psql = (q) => execSync(`psql "${env.DB_URL}" -Atc "${q}"`, { encoding: 'ut
   const last = comm.locator('li[aria-label^="Activité"]').last();
   await last.locator('input[type=time]').fill('06:45');
   await last.getByLabel('Description').fill('Salle vidéo du centre');
-  await comm.getByRole('button', { name: 'Trier par heure' }).click();
+  await comm.getByRole('button', { name: 'Trier par jour et par heure' }).click();
   const sorted = await comm.locator('li[aria-label^="Activité"] input[aria-label="Intitulé"]').evaluateAll((els) => els.map((e) => e.value));
   if (sorted[0] !== 'Séance vidéo') throw new Error('tri ' + sorted);
   // glisser-déposer : la 1re activité après la 2e
@@ -219,7 +219,7 @@ const psql = (q) => execSync(`psql "${env.DB_URL}" -Atc "${q}"`, { encoding: 'ut
   for (const label of ['Réveil', 'Petit-déjeuner', 'Réunion technique', 'Séance vidéo', 'Collation', 'Rassemblement', "Causerie d'avant-match", 'Passage aux vestiaires', 'Retour aux vestiaires', 'Entrée sur le terrain', 'Fin du match', 'Retour au club', 'Repas']) {
     await comm.getByRole('button', { name: label, exact: true }).click();
   }
-  await comm.getByRole('button', { name: 'Trier par heure' }).click();
+  await comm.getByRole('button', { name: 'Trier par jour et par heure' }).click();
   await comm.getByRole('button', { name: /Générer l.affiche/ }).click();
   for (const fm of ['portrait', 'paysage', 'story', 'carre']) {
     await fmtSel.selectOption(fm);

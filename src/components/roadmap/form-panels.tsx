@@ -8,7 +8,7 @@ import { Input, Label, Select, Textarea } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
 import {
   ACTIVITY_LIBRARY, DEFAULT_PALETTE, DEFAULT_PHOTO, FONTS, FORMATS, FORMAT_KEYS, ICON_KEYS, ICON_LABELS, TEMPLATES, TEMPLATE_KEYS,
-  addMinutes, mediaUrl, newId,
+  DAY_OFFSETS, addMinutes, dayOptionLabel, mediaUrl, newId,
   type FontKey, type FormatKey, type MediaRef, type Palette, type PhotoAdjust, type RoadmapInfo, type RoadmapItem, type TemplateKey,
 } from "@/lib/roadmap/model";
 import type { MatchOption } from "@/lib/roadmap/data";
@@ -159,7 +159,9 @@ export function ProgramEditor({ doc, update, disabled }: { doc: RoadmapDoc; upda
   const setItems = (fn: (list: RoadmapItem[]) => RoadmapItem[], key?: string) => update((d) => ({ ...d, items: fn(d.items) }), key);
   const patch = (id: string, p: Partial<RoadmapItem>, key: string) => setItems((list) => list.map((i) => (i.id === id ? { ...i, ...p } : i)), `item.${id}.${key}`);
   const nextTime = () => (items.length ? addMinutes(items[items.length - 1].time, 30) : "08:00");
-  const add = (label = "", icon: RoadmapItem["icon"] = "horaire") => setItems((list) => [...list, { id: newId(), time: nextTime(), label, description: "", location: "", icon, color: null }]);
+  const lastDay = items.length ? items[items.length - 1].dayOffset || 0 : 0;
+  const add = (label = "", icon: RoadmapItem["icon"] = "horaire") => setItems((list) => [...list, { id: newId(), time: nextTime(), label, description: "", location: "", icon, color: null, dayOffset: lastDay }]);
+  const offsets = Array.from(new Set<number>([...DAY_OFFSETS, ...items.map((i) => i.dayOffset || 0)])).sort((a, b) => a - b);
   const move = (from: number, to: number) => setItems((list) => {
     if (to < 0 || to >= list.length || from === to) return list;
     const next = [...list];
@@ -171,6 +173,7 @@ export function ProgramEditor({ doc, update, disabled }: { doc: RoadmapDoc; upda
     <div className="rounded-xl border bg-card shadow-sm">
       <SectionTitle action={<Button size="sm" onClick={() => add()} disabled={disabled || items.length >= 40}><Plus />Ajouter une activité</Button>}>Programme de la journée</SectionTitle>
       <div className="flex flex-col gap-3 p-4">
+        <p className="text-xs text-muted-foreground">Programme sur deux jours (voyage la veille) : choisissez le jour de chaque activité. Les dates sont calculées à partir de la date du match et affichées sur l&apos;affiche, jour par jour.</p>
         {items.length === 0 ? <p className="text-sm text-muted-foreground">Aucune activité. Ajoutez-en une ou choisissez dans la bibliothèque ci-dessous.</p> : null}
         <ol className="flex flex-col gap-2">
           {items.map((it, i) => {
@@ -189,6 +192,9 @@ export function ProgramEditor({ doc, update, disabled }: { doc: RoadmapDoc; upda
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="cursor-grab text-muted-foreground" title="Glisser pour réorganiser"><GripVertical className="size-5" /></span>
                   <span className="w-6 text-center text-xs font-bold text-muted-foreground">{i + 1}</span>
+                  <Select value={String(it.dayOffset || 0)} onChange={(e) => patch(it.id, { dayOffset: Number(e.target.value) }, "day")} disabled={disabled} className={cn("h-9 w-auto text-xs font-semibold", (it.dayOffset || 0) !== 0 && "border-fuchsia text-primary-text")} aria-label="Jour">
+                    {offsets.map((o) => <option key={o} value={o}>{dayOptionLabel(doc.info.date, o)}</option>)}
+                  </Select>
                   <Input type="time" value={it.time} onChange={(e) => patch(it.id, { time: e.target.value }, "time")} disabled={disabled} className="h-9 w-[6.5rem] font-display text-base font-bold text-primary-text" aria-label="Heure" />
                   <Input value={it.label} onChange={(e) => patch(it.id, { label: e.target.value }, "label")} disabled={disabled} placeholder="Intitulé de l'activité" maxLength={80} className="h-9 min-w-40 flex-1 font-semibold" aria-label="Intitulé" />
                   <IconSelect value={it.icon} onChange={(icon) => patch(it.id, { icon }, "icon")} disabled={disabled} />
@@ -213,7 +219,7 @@ export function ProgramEditor({ doc, update, disabled }: { doc: RoadmapDoc; upda
           })}
         </ol>
         {items.length > 1 ? (
-          <Button type="button" variant="outline" size="sm" className="self-start" disabled={disabled} onClick={() => setItems((l) => [...l].sort((a, b) => a.time.localeCompare(b.time)))}><SortAsc />Trier par heure</Button>
+          <Button type="button" variant="outline" size="sm" className="self-start" disabled={disabled} onClick={() => setItems((l) => [...l].sort((a, b) => (a.dayOffset || 0) - (b.dayOffset || 0) || a.time.localeCompare(b.time)))}><SortAsc />Trier par jour et par heure</Button>
         ) : null}
         <div>
           <p className="mb-2 text-xs font-semibold text-muted-foreground">Bibliothèque d&apos;activités — cliquez pour ajouter</p>

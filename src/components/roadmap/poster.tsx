@@ -3,7 +3,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import {
-  CLUB_SYMBOL, FONTS, countdown, isKickoff, mediaUrl, timeLabel,
+  CLUB_SYMBOL, FONTS, countdown, dayHeading, isKickoff, isMultiDay, mediaUrl, programDays, timeLabel,
   type El, type ImageEl, type RoadmapInfo, type RoadmapItem, type ShapeEl, type TextEl, type TimelineEl,
 } from "@/lib/roadmap/model";
 import { RoadmapIcon } from "./icons";
@@ -26,7 +26,7 @@ export function Poster({ scene, info, items, width, height, posterRef, id }: {
     <div ref={posterRef} id={id} data-poster="" style={{ position: "relative", width, height, overflow: "hidden", background: "#071B49", fontFamily: FONTS.inter.css }}>
       {scene.filter((e) => !e.hidden).map((e) => (
         <div key={e.id} data-el={e.id} style={{ position: "absolute", left: e.x, top: e.y, width: e.w, height: e.h, zIndex: e.z, opacity: e.opacity ?? 1 }}>
-          {e.type === "shape" ? <ShapeView el={e} /> : e.type === "text" ? <TextView el={e} /> : e.type === "image" ? <ImageView el={e} /> : <TimelineView el={e} items={items} kickoff={info.kickoff} />}
+          {e.type === "shape" ? <ShapeView el={e} /> : e.type === "text" ? <TextView el={e} /> : e.type === "image" ? <ImageView el={e} /> : <TimelineView el={e} items={items} kickoff={info.kickoff} matchDate={info.date} />}
         </div>
       ))}
     </div>
@@ -47,27 +47,57 @@ function ShapeView({ el }: { el: ShapeEl }) {
   return <div style={{ width: "100%", height: "100%", background: el.fill, clipPath: el.clip, borderRadius: el.radius, border: el.border, boxSizing: "border-box", ...patternCss(el.pattern, el.patternColor) }} />;
 }
 
-/** Réduit la taille du texte jusqu'à ce qu'il tienne dans son cadre (aucun texte coupé ni débordant). */
+/**
+ * Réduit la taille du texte jusqu'à ce qu'il tienne dans son cadre (aucun texte coupé ni débordant).
+ * Le calcul est refait quand le cadre change de taille (aperçu masqué puis affiché sur téléphone),
+ * quand les polices finissent de charger (Safari) et juste avant chaque export.
+ */
 function useFit(ref: React.RefObject<HTMLElement | null>, max: number, min: number, deps: unknown[]) {
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return;
     const box = node.parentElement!;
     const fit = () => {
+      // Cadre invisible (aperçu masqué) : mesure impossible, on attend qu'il soit affiché.
+      if (!box.clientWidth || !box.clientHeight) return;
       let s = max;
       node.style.fontSize = `${s}px`;
       let guard = 0;
-      while ((node.scrollWidth > box.clientWidth + 1 || node.scrollHeight > box.clientHeight + 1) && s > min && guard++ < 60) {
+      while ((node.scrollWidth > box.clientWidth + 1 || node.scrollHeight > box.clientHeight + 1) && s > min && guard++ < 80) {
         s = Math.max(min, s * 0.94);
         node.style.fontSize = `${s}px`;
       }
     };
+    node.style.fontSize = `${max}px`;
     fit();
     let alive = true;
-    document.fonts?.ready.then(() => alive && fit());
-    return () => { alive = false; };
+    const again = () => alive && fit();
+    document.fonts?.ready.then(again);
+    document.fonts?.addEventListener?.("loadingdone", again);
+    window.addEventListener(REFIT_EVENT, again);
+    let lastW = box.clientWidth, lastH = box.clientHeight;
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
+      if (box.clientWidth === lastW && box.clientHeight === lastH) return;
+      lastW = box.clientWidth; lastH = box.clientHeight;
+      fit();
+    });
+    ro?.observe(box);
+    const t = window.setTimeout(again, 400);
+    return () => {
+      alive = false;
+      ro?.disconnect();
+      window.clearTimeout(t);
+      document.fonts?.removeEventListener?.("loadingdone", again);
+      window.removeEventListener(REFIT_EVENT, again);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
+}
+
+/** Recalcule la taille de tous les textes de l'affiche (appelé avant un export). */
+export const REFIT_EVENT = "roadmap-refit";
+export function refitPosterTexts() {
+  window.dispatchEvent(new Event(REFIT_EVENT));
 }
 
 function TextView({ el }: { el: TextEl }) {
@@ -81,6 +111,8 @@ function TextView({ el }: { el: TextEl }) {
         ...(el.hug && el.bg ? { background: el.bg, padding: `0.12em ${pad}px`, borderRadius: el.radius } : {}),
         maxWidth: "100%", maxHeight: "100%", display: "flex", alignItems: "center", justifyContent: justify, gap: "0.35em",
         fontFamily: FONTS[el.font]?.css ?? FONTS.barlow.css, fontWeight: el.weight, color: el.color, textAlign: el.align,
+        // Italique : petite marge à droite pour que la dernière lettre penchée ne soit pas rognée.
+        ...(el.italic ? { paddingRight: "0.12em", boxSizing: "border-box" as const } : {}),
         fontStyle: el.italic ? "italic" : "normal", textTransform: el.upper ? "uppercase" : "none", letterSpacing: el.spacing ? `${el.spacing}px` : undefined,
         lineHeight: el.lineHeight ?? 1.02, whiteSpace: el.nowrap ? "pre" : "pre-wrap", overflowWrap: "break-word",
       }}>
@@ -149,8 +181,8 @@ function ImageView({ el }: { el: ImageEl }) {
 }
 
 /** Taille des lignes de la chronologie selon la place disponible (programmes longs : plus petit, jamais de chevauchement). */
-export function timelineGeometry(w: number, h: number, n: number, columns: 1 | 2) {
-  const rows = Math.max(1, Math.ceil(n / columns));
+export function timelineGeometry(w: number, h: number, rowsCount: number, columns: 1 | 2) {
+  const rows = Math.max(1, rowsCount);
   const colW = columns === 2 ? (w - 24) / 2 : w;
   const rowH = h / rows;
   const icon = Math.max(18, Math.min(rowH * 0.62, colW * 0.24, 104));
@@ -161,26 +193,90 @@ export function timelineGeometry(w: number, h: number, n: number, columns: 1 | 2
   return { rows, colW, rowH, icon, time, label, desc, showDesc };
 }
 
-function TimelineView({ el, items, kickoff }: { el: TimelineEl; items: RoadmapItem[]; kickoff: string }) {
+/** Hauteur d'un en-tête de jour, en nombre de lignes du programme. */
+const DAY_HEADER = 0.62;
+type Entry = { kind: "day"; offset: number } | { kind: "item"; item: RoadmapItem };
+const units = (list: Entry[]) => list.reduce((t, e) => t + (e.kind === "day" ? DAY_HEADER : 1), 0);
+
+/**
+ * Répartit le programme en colonnes. Programme sur plusieurs jours : un en-tête daté par jour ;
+ * en deux colonnes avec deux jours, chaque jour a sa colonne (veille à gauche, jour du match à droite).
+ */
+export function timelineColumns(items: RoadmapItem[], columns: 1 | 2): Entry[][] {
+  if (!isMultiDay(items)) {
+    const all: Entry[] = items.map((item) => ({ kind: "item", item }));
+    if (columns === 1) return [all];
+    const rows = Math.ceil(items.length / 2);
+    return [all.slice(0, rows), all.slice(rows)];
+  }
+  const days = programDays(items).map((d): Entry[] => [{ kind: "day", offset: d.offset }, ...d.items.map((item): Entry => ({ kind: "item", item }))]);
+  if (columns === 1) return [days.flat()];
+  if (days.length === 2) return days;
+  const flat = days.flat();
+  const half = units(flat) / 2;
+  let i = 0;
+  while (i < flat.length && units(flat.slice(0, i + 1)) <= half + 0.01) i++;
+  if (i > 0 && flat[i - 1].kind === "day") i--;
+  const right = flat.slice(i);
+  // La colonne de droite reprend la date du jour en cours si elle commence au milieu d'un jour.
+  if (right.length && right[0].kind === "item") {
+    const cur = [...flat.slice(0, i)].reverse().find((e) => e.kind === "day");
+    if (cur) right.unshift(cur);
+  }
+  return [flat.slice(0, i), right];
+}
+
+/** Nombre de lignes (en-têtes compris) de la colonne la plus haute : sert au calcul des tailles. */
+export function timelineRows(items: RoadmapItem[], columns: 1 | 2) {
+  return Math.max(1, ...timelineColumns(items, columns).map(units));
+}
+
+function TimelineView({ el, items, kickoff, matchDate }: { el: TimelineEl; items: RoadmapItem[]; kickoff: string; matchDate: string }) {
   const s = el.style;
-  const g = timelineGeometry(el.w, el.h, items.length, el.columns);
+  const cols = timelineColumns(items, el.columns);
+  const g = timelineGeometry(el.w, el.h, Math.max(1, ...cols.map(units)), el.columns);
   if (!items.length) return null;
-  const cols = el.columns === 2 ? [items.slice(0, g.rows), items.slice(g.rows)] : [items];
   return (
     <div style={{ display: "flex", gap: 24, width: "100%", height: "100%" }}>
-      {cols.map((list, ci) => (
-        <div key={ci} style={{ position: "relative", width: g.colW, height: "100%" }}>
-          {/* Ligne chronologique reliant les étapes */}
-          {list.length > 1 ? <div style={{ position: "absolute", left: g.icon / 2 - 1.5, top: g.rowH / 2, height: g.rowH * (list.length - 1), width: 3, background: s.lineColor, borderRadius: 2 }} /> : null}
-          {list.map((it, i) => {
-            const ko = isKickoff(it, kickoff);
-            const accent = it.color ?? (ko ? s.kickBg : s.timeBg);
-            return (
-              <TimelineRow key={it.id} item={it} top={i * g.rowH} g={g} s={s} ko={ko} accent={accent} last={i === list.length - 1} kickoff={kickoff} />
-            );
-          })}
+      {cols.map((list, ci) => {
+        let acc = 0;
+        const placed = list.map((e) => { const top = acc * g.rowH; acc += e.kind === "day" ? DAY_HEADER : 1; return { e, top }; });
+        return (
+          <div key={ci} style={{ position: "relative", width: g.colW, height: "100%" }}>
+            {/* Ligne chronologique reliant les étapes d'un même jour */}
+            {placed.map((p, i) => {
+              const next = placed[i + 1];
+              if (p.e.kind !== "item" || !next || next.e.kind !== "item") return null;
+              return <div key={`l${i}`} style={{ position: "absolute", left: g.icon / 2 - 1.5, top: p.top + g.rowH / 2, height: next.top - p.top, width: 3, background: s.lineColor, borderRadius: 2 }} />;
+            })}
+            {placed.map(({ e, top }, i) => {
+              if (e.kind === "day") return <DayHeader key={`d${e.offset}-${i}`} top={top} height={g.rowH * DAY_HEADER} width={g.colW} text={dayHeading(matchDate, e.offset)} bg={s.kickBg} color={s.kickColor} />;
+              const it = e.item;
+              const ko = isKickoff(it, kickoff);
+              const accent = it.color ?? (ko ? s.kickBg : s.timeBg);
+              return <TimelineRow key={it.id} item={it} top={top} g={g} s={s} ko={ko} accent={accent} last={i === placed.length - 1} kickoff={kickoff} />;
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** En-tête daté d'un jour du programme (« Vendredi 11 décembre »). */
+function DayHeader({ top, height, width, text, bg, color }: { top: number; height: number; width: number; text: string; bg: string; color: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const pillH = height * 0.78;
+  const size = pillH * 0.6;
+  useFit(ref, size, 7, [text, width, pillH]);
+  return (
+    <div style={{ position: "absolute", left: 0, top, width: "100%", height, display: "flex", alignItems: "center" }}>
+      <div style={{ maxWidth: "100%", height: pillH, display: "flex", alignItems: "center", gap: pillH * 0.22, background: bg, color, borderRadius: 999, padding: `0 ${pillH * 0.45}px`, boxSizing: "border-box", overflow: "hidden" }}>
+        <span style={{ display: "inline-flex", flexShrink: 0 }}><RoadmapIcon name="calendrier" size={Math.round(pillH * 0.52)} color={color} /></span>
+        <div style={{ minWidth: 0, flex: 1, height: "100%", display: "flex", alignItems: "center", overflow: "hidden" }}>
+          <div ref={ref} style={{ fontFamily: FONTS.barlow.css, fontWeight: 800, textTransform: "uppercase", letterSpacing: 1, whiteSpace: "nowrap", lineHeight: 1, maxWidth: "100%" }}>{text}</div>
         </div>
-      ))}
+      </div>
     </div>
   );
 }
@@ -213,7 +309,7 @@ function TimelineRow({ item, top, g, s, ko, accent, kickoff }: {
           <span style={{ fontFamily: FONTS[s.timeFont].css, fontWeight: 800, fontSize: g.time * (ko ? 1.12 : 1), lineHeight: 1.12, fontStyle: s.timeShape === "slant" ? "italic" : "normal", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", ...timeStyle }}>
             {timeLabel(item.time)}
           </span>
-          {s.countdown ? <span style={{ fontFamily: FONTS.inter.css, fontSize: g.label * 0.7, fontWeight: 600, color: ko ? accent : s.descColor, letterSpacing: 1, whiteSpace: "nowrap" }}>{countdown(item.time, kickoff)}</span> : null}
+          {s.countdown ? <span style={{ fontFamily: FONTS.inter.css, fontSize: g.label * 0.7, fontWeight: 600, color: ko ? accent : s.descColor, letterSpacing: 1, whiteSpace: "nowrap" }}>{countdown(item.time, kickoff, item.dayOffset || 0)}</span> : null}
         </div>
         <div style={{ height: Math.max(labelBoxH, g.label * 1.1), maxHeight: g.label * 2.4, overflow: "hidden", display: "flex", alignItems: "flex-start" }}>
           <div ref={labelRef} style={{ fontFamily: FONTS[s.labelFont].css, fontWeight: s.labelFont === "inter" ? 700 : 700, color: ko && !s.card ? s.labelColor : s.labelColor, lineHeight: 1.05, textTransform: s.labelFont === "inter" ? "none" : "uppercase", maxWidth: "100%" }}>
