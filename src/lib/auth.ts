@@ -20,6 +20,8 @@ export type AccessContext = {
   roles: Membership[];
   permissions: Set<string>;
   isStaff: boolean;
+  /** Compte créé avec un mot de passe provisoire pas encore remplacé. */
+  mustChangePassword: boolean;
 };
 
 /**
@@ -62,13 +64,19 @@ export const getAccessContext = cache(async (): Promise<AccessContext | null> =>
     roles: roles.filter((r) => r.clubId === club?.clubId),
     permissions,
     isStaff: roles.some((r) => r.roleCode !== "player"),
+    mustChangePassword: user.app_metadata?.must_change_password === true,
   };
 });
 
-/** Exige une session ; redirige vers la connexion sinon. */
-export async function requireUser(): Promise<AccessContext> {
+/**
+ * Exige une session ; redirige vers la connexion sinon. Un compte encore sous
+ * mot de passe provisoire est envoyé vers « Choisir votre mot de passe »
+ * (sauf sur cette page elle-même : allowTempPassword).
+ */
+export async function requireUser(opts?: { allowTempPassword?: boolean }): Promise<AccessContext> {
   const ctx = await getAccessContext();
   if (!ctx) redirect("/connexion");
+  if (ctx.mustChangePassword && !opts?.allowTempPassword) redirect("/definir-mot-de-passe?premiere=1");
   return ctx;
 }
 

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
 
 export type AuthState = { error?: string; message?: string };
@@ -21,9 +22,10 @@ export async function signIn(_: AuthState, formData: FormData): Promise<AuthStat
   const parsed = credentials.safeParse({ email: formData.get("email"), password: formData.get("password") });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   // Message volontairement générique : ne pas révéler si le compte existe.
   if (error) return { error: "Identifiants incorrects ou compte inactif." };
+  if (data.user?.app_metadata?.must_change_password === true) redirect("/definir-mot-de-passe?premiere=1");
   redirect(safeNext(formData.get("suite")));
 }
 
@@ -51,7 +53,19 @@ export async function setPassword(_: AuthState, formData: FormData): Promise<Aut
   const parsed = newPassword.safeParse({ password: formData.get("password"), confirm: formData.get("confirm") });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
   const supabase = await createClient();
-  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
-  if (error) return { error: "Impossible d'enregistrer le mot de passe. Le lien a peut-être expiré." };
+  const { data, error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) {
+    if (error.code === "same_password") return { error: "Choisissez un mot de passe différent du mot de passe provisoire." };
+    return { error: "Impossible d'enregistrer le mot de passe. Le lien a peut-être expiré." };
+  }
+  // Mot de passe provisoire remplacé : on lève l'obligation de changement
+  // (app_metadata n'est modifiable qu'avec la clé service_role) puis on
+  // rafraîchit la session pour que le jeton ne porte plus le drapeau.
+  if (data.user?.app_metadata?.must_change_password) {
+    const admin = createAdminClient();
+    const { error: flagErr } = await admin.auth.admin.updateUserById(data.user.id, { app_metadata: { must_change_password: false } });
+    if (flagErr) return { error: "Mot de passe enregistré, mais l'accès n'a pas pu être débloqué. Réessayez." };
+    await supabase.auth.refreshSession();
+  }
   redirect("/tableau-de-bord");
 }

@@ -37,6 +37,18 @@ export async function proxy(request: NextRequest) {
     if (request.nextUrl.pathname !== "/") url.searchParams.set("suite", request.nextUrl.pathname);
     return NextResponse.redirect(url);
   }
+
+  // Compte créé avec un mot de passe provisoire : choix d'un mot de passe
+  // personnel obligatoire avant d'accéder à l'application.
+  const mustChange = (data?.claims?.app_metadata as { must_change_password?: boolean } | undefined)?.must_change_password === true;
+  if (mustChange && !isPublic && !request.nextUrl.pathname.startsWith("/definir-mot-de-passe")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/definir-mot-de-passe";
+    url.search = "?premiere=1";
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  }
   return response;
 }
 

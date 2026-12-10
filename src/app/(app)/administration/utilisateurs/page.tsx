@@ -7,6 +7,7 @@ import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { AccessLinkButton, InviteForm, ResendInviteButton, RevokeButton } from "@/components/admin/forms";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatDate } from "@/lib/utils";
+import { generateTempPassword } from "@/lib/accounts/temp-password";
 
 export const metadata = { title: "Utilisateurs" };
 
@@ -26,11 +27,16 @@ export default async function UsersPage() {
   // Comptes jamais connectés (invitation non acceptée) : lecture Auth côté serveur,
   // après vérification de « users.manage ». Sans clé service_role, on n'affiche rien.
   const pending = new Set<string>();
+  // Comptes créés directement (mot de passe provisoire) : pas d'e-mail à renvoyer.
+  const direct = new Set<string>();
   try {
     const admin = createAdminClient();
     const others = [...new Set(active.map((g) => g.user_id))].filter((id) => id !== ctx.userId);
     const users = await Promise.all(others.map((id) => admin.auth.admin.getUserById(id)));
-    for (const { data } of users) if (data.user && !data.user.last_sign_in_at) pending.add(data.user.id);
+    for (const { data } of users) {
+      if (data.user && !data.user.last_sign_in_at) pending.add(data.user.id);
+      if (data.user?.app_metadata?.must_change_password) direct.add(data.user.id);
+    }
   } catch {
     // clé absente : bouton masqué
   }
@@ -41,14 +47,14 @@ export default async function UsersPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Administration" title="Utilisateurs" description="Les comptes sont créés uniquement sur invitation. Les permissions découlent exclusivement des rôles attribués ici." />
+      <PageHeader eyebrow="Administration" title="Utilisateurs" description="Créez les comptes directement (identifiants envoyés par WhatsApp) ou par invitation e-mail. Les permissions découlent exclusivement des rôles attribués ici." />
       <Card className="mb-4">
         <CardHeader>
-          <CardTitle className="text-base">Inviter un utilisateur ou attribuer un rôle</CardTitle>
+          <CardTitle className="text-base">Ajouter un utilisateur ou attribuer un rôle</CardTitle>
           <CardDescription>Si l&apos;adresse correspond déjà à un compte, le rôle lui est simplement ajouté.</CardDescription>
         </CardHeader>
         <CardContent>
-          <InviteForm roles={roles ?? []} players={(players ?? []).map((p) => ({ id: p.id, name: `${p.first_name} ${p.last_name}` }))} />
+          <InviteForm initialPassword={generateTempPassword()} roles={roles ?? []} players={(players ?? []).map((p) => ({ id: p.id, name: `${p.first_name} ${p.last_name}` }))} />
         </CardContent>
       </Card>
       <Card className="p-4">
@@ -63,7 +69,11 @@ export default async function UsersPage() {
                   <TD>
                     <p className="font-semibold">{p?.full_name || "—"}</p>
                     <p className="text-xs text-muted-foreground">{p?.email}</p>
-                    {pending.has(g.user_id) ? <p className="mt-1 text-xs font-semibold text-warning">Invitation en attente : jamais connecté(e)</p> : null}
+                    {pending.has(g.user_id) ? (
+                      <p className="mt-1 text-xs font-semibold text-warning">{direct.has(g.user_id) ? "Compte créé : jamais connecté(e)" : "Invitation en attente : jamais connecté(e)"}</p>
+                    ) : direct.has(g.user_id) ? (
+                      <p className="mt-1 text-xs text-muted-foreground">Mot de passe provisoire pas encore changé</p>
+                    ) : null}
                   </TD>
                   <TD><Badge variant={g.roles?.code === "admin" ? "default" : "secondary"}>{g.roles?.label}</Badge></TD>
                   <TD className="text-muted-foreground">{formatDate(g.granted_at)}</TD>
@@ -72,7 +82,7 @@ export default async function UsersPage() {
                       <span className="text-xs text-muted-foreground">Vous</span>
                     ) : (
                       <span className="inline-flex flex-wrap items-start justify-end gap-2">
-                        {pending.has(g.user_id) && firstGrant.get(g.user_id) === g.id ? <ResendInviteButton userId={g.user_id} /> : null}
+                        {pending.has(g.user_id) && !direct.has(g.user_id) && firstGrant.get(g.user_id) === g.id ? <ResendInviteButton userId={g.user_id} /> : null}
                         {firstGrant.get(g.user_id) === g.id ? <AccessLinkButton userId={g.user_id} /> : null}
                         <RevokeButton id={g.id} />
                       </span>
