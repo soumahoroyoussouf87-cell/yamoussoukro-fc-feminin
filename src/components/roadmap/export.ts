@@ -5,6 +5,9 @@ import { toJpeg, toPng } from "html-to-image";
 /** Attend polices et images avant la capture (sinon l'export peut être incomplet). */
 async function ready(node: HTMLElement) {
   await document.fonts.ready;
+  // Textes ajustés à leur cadre avec les polices définitives (même rendu que l'aperçu).
+  window.dispatchEvent(new Event("roadmap-refit"));
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   await Promise.all(Array.from(node.querySelectorAll("img")).map((i) => (i.complete && i.naturalWidth ? Promise.resolve() : i.decode().catch(() => undefined))));
 }
 

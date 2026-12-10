@@ -25,7 +25,7 @@ export async function getRoadmap(id: string): Promise<RoadmapRecord | null> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("match_roadmaps")
-    .select("id, match_id, title, status, info, design, created_at, updated_at, match_roadmap_items(id, position, time, label, description, location, icon, color)")
+    .select("id, match_id, title, status, info, design, created_at, updated_at, match_roadmap_items(id, position, time, label, description, location, icon, color, day_offset)")
     .eq("id", id)
     .maybeSingle();
   if (!data) return null;
@@ -37,7 +37,7 @@ export async function getRoadmap(id: string): Promise<RoadmapRecord | null> {
     info: normalizeInfo(data.info),
     design: normalizeDesign(data.design),
     items: [...(data.match_roadmap_items ?? [])].sort((a, b) => a.position - b.position).map((i) => ({
-      id: i.id, time: i.time, label: i.label, description: i.description ?? "", location: i.location ?? "", icon: iconOf(i.icon), color: i.color,
+      id: i.id, time: i.time, label: i.label, description: i.description ?? "", location: i.location ?? "", icon: iconOf(i.icon), color: i.color, dayOffset: i.day_offset ?? 0,
     })),
     createdAt: data.created_at,
     updatedAt: data.updated_at,

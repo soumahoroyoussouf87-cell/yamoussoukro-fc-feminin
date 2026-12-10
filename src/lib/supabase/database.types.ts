@@ -1326,14 +1326,14 @@ isOneToOne: false
                   ]
                 },"match_roadmap_items": {
                   Row: {
-                    "club_id": string,"color": string | null,"created_at": string,"description": string | null,"icon": string,"id": string,"label": string,"location": string | null,"position": number,"roadmap_id": string,"time": string,"updated_at": string
+                    "club_id": string,"color": string | null,"created_at": string,"day_offset": number,"description": string | null,"icon": string,"id": string,"label": string,"location": string | null,"position": number,"roadmap_id": string,"time": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "club_id": string,"color"?: string | null,"created_at"?: string,"description"?: string | null,"icon"?: string,"id"?: string,"label": string,"location"?: string | null,"position": number,"roadmap_id": string,"time": string,"updated_at"?: string
+                    "club_id": string,"color"?: string | null,"created_at"?: string,"day_offset"?: number,"description"?: string | null,"icon"?: string,"id"?: string,"label": string,"location"?: string | null,"position": number,"roadmap_id": string,"time": string,"updated_at"?: string
                   }
                   Update: {
-                    "club_id"?: string,"color"?: string | null,"created_at"?: string,"description"?: string | null,"icon"?: string,"id"?: string,"label"?: string,"location"?: string | null,"position"?: number,"roadmap_id"?: string,"time"?: string,"updated_at"?: string
+                    "club_id"?: string,"color"?: string | null,"created_at"?: string,"day_offset"?: number,"description"?: string | null,"icon"?: string,"id"?: string,"label"?: string,"location"?: string | null,"position"?: number,"roadmap_id"?: string,"time"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
