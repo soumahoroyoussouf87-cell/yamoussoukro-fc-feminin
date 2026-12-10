@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { env } from "@/lib/env";
 import type { FormState } from "@/app/(app)/effectif/actions";
+import { PASSWORD_RULES } from "@/lib/accounts/temp-password";
 
 const inviteSchema = z.object({
   email: z.email("E-mail invalide").transform((v) => v.toLowerCase().trim()),
@@ -59,6 +60,78 @@ export async function inviteUser(_: FormState, formData: FormData): Promise<Form
   }
   revalidatePath("/administration/utilisateurs");
   return { ok: existing ? "Rôle attribué au compte existant." : `Invitation envoyée à ${v.email}.` };
+}
+
+export type DirectCreateState = FormState & {
+  /** Identifiants à transmettre (uniquement pour un compte NOUVELLEMENT créé). */
+  credentials?: { name: string; email: string; password: string; loginUrl: string; phone: string };
+};
+
+/**
+ * Crée un compte DIRECTEMENT, sans e-mail d'invitation : l'adresse est
+ * confirmée d'office et le compte reçoit un mot de passe provisoire que
+ * l'administrateur transmet lui-même (WhatsApp). Le drapeau
+ * app_metadata.must_change_password oblige la personne à choisir son propre
+ * mot de passe à la première connexion (contrôlé dans proxy.ts).
+ * Si l'adresse correspond déjà à un compte, le rôle lui est simplement ajouté
+ * et son mot de passe n'est PAS modifié.
+ */
+export async function createUserDirect(_: DirectCreateState, formData: FormData): Promise<DirectCreateState> {
+  const ctx = await requirePermission("users.manage");
+  const parsed = inviteSchema
+    .extend({
+      password: z.string().refine(PASSWORD_RULES.test, "10 caractères min., avec majuscule, minuscule et chiffre"),
+      phone: z.string().trim().max(30).optional().default(""),
+    })
+    .safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) {
+    const fe: Record<string, string> = {};
+    for (const i of parsed.error.issues) fe[String(i.path[0])] ??= i.message;
+    return { error: "Certains champs sont invalides.", fieldErrors: fe };
+  }
+  const v = parsed.data;
+  const supabase = await createClient();
+  const { data: role } = await supabase.from("roles").select("code").eq("id", v.role_id).single();
+  if (!role) return { error: "Rôle introuvable." };
+  if (role.code === "player" && !v.player_id) return { error: "Choisissez la fiche joueuse à relier.", fieldErrors: { player_id: "Fiche requise" } };
+
+  const admin = createAdminClient();
+  const { data: existing } = await admin.from("profiles").select("id").eq("email", v.email).maybeSingle();
+  if (existing?.id === ctx.userId) return { error: "Vous ne pouvez pas vous attribuer un rôle à vous-même." };
+  let userId = existing?.id ?? null;
+  let created = false;
+  if (!userId) {
+    const { data, error } = await admin.auth.admin.createUser({
+      email: v.email,
+      password: v.password,
+      email_confirm: true,
+      user_metadata: { full_name: v.full_name },
+      app_metadata: { must_change_password: true },
+    });
+    if (error || !data.user) {
+      const weak = error?.code === "weak_password";
+      return { error: weak ? "Mot de passe provisoire refusé : choisissez-en un autre." : "Le compte n'a pas pu être créé (adresse invalide ou déjà utilisée)." };
+    }
+    userId = data.user.id;
+    created = true;
+  }
+
+  const { error: roleErr } = await supabase.from("user_roles").insert({ user_id: userId, club_id: ctx.clubId, role_id: v.role_id });
+  if (roleErr) {
+    // Pas de compte « orphelin » sans rôle si l'attribution échoue juste après la création.
+    if (created) await admin.auth.admin.deleteUser(userId);
+    return { error: roleErr.code === "23505" ? "Ce compte a déjà ce rôle." : "Attribution du rôle refusée." };
+  }
+  if (role.code === "player" && v.player_id) {
+    const { error } = await supabase.from("players").update({ profile_id: userId }).eq("id", v.player_id);
+    if (error) return { error: "Compte créé, mais la fiche joueuse n'a pas pu être reliée (déjà reliée à un autre compte ?)." };
+  }
+  revalidatePath("/administration/utilisateurs");
+  if (!created) return { ok: "Ce compte existait déjà : le rôle lui a été ajouté. Son mot de passe actuel ne change pas." };
+  return {
+    ok: `Compte créé pour ${v.full_name}.`,
+    credentials: { name: v.full_name, email: v.email, password: v.password, loginUrl: `${env.siteUrl}/connexion`, phone: v.phone },
+  };
 }
 
 export async function revokeRole(userRoleId: string): Promise<{ error?: string }> {
