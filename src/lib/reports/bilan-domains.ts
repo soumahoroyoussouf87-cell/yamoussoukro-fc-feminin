@@ -9,7 +9,7 @@ export const DOMAIN_META: Record<BilanDomain, { label: string; title: string; de
   general: { label: "Général", title: "Bilan général", description: "Vue d'ensemble de la saison (ou du mois choisi) : chiffres clés de chaque domaine et synthèses validées par le staff, sur un seul document." },
   coach: { label: "Coach", title: "Bilan du coach", description: "Séances, thèmes travaillés, présences, axes relevés après les matchs, plans de développement et tâches du staff." },
   performance: { label: "Performance", title: "Bilan performance", description: "IPI et dimensions, tests physiques, charges d'entraînement (sRPE), GPS et récupération." },
-  medical: { label: "Médical", title: "Bilan médical", description: "Blessures, jours d'absence, retours au jeu et disponibilités. Rédigé par le staff médical, consultable par l'entraîneur principal." },
+  medical: { label: "Médical", title: "Bilan médical", description: "Blessures, jours d'absence, retours au jeu et disponibilités. Rédigé par le staff médical, consultable par l'entraîneur principal et l'administrateur." },
   video: { label: "Analyse vidéo", title: "Bilan analyse vidéo", description: "Vidéos, séquences codées par qualification et par moment, playlists et partages aux joueuses." },
   competition: { label: "Compétition", title: "Bilan compétition", description: "Résultats, buts, points, classement, buteuses, passeuses et temps de jeu." },
   tactique: { label: "Tactique", title: "Bilan tactique", description: "IPC, maîtrise du projet de jeu, moments, secteurs, systèmes utilisés et coups de pied arrêtés." },

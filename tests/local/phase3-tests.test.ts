@@ -40,7 +40,7 @@ describe("Protocoles du cahier des charges (§21)", () => {
 
   it("lecture réservée à evaluations.read, gestion à frameworks.manage, aucune suppression", async () => {
     expect(await as(db, u.assistant, `select id from public.technical_test_protocols`)).toHaveLength(12);
-    for (const k of ["comm", "admin", "player"]) expect(await as(db, u[k], `select id from public.technical_test_protocols`)).toHaveLength(0);
+    for (const k of ["comm", "player"]) expect(await as(db, u[k], `select id from public.technical_test_protocols`)).toHaveLength(0);
     expect(await as(db, u.assistant, `update public.technical_test_protocols set name = 'Pirate' where id = $1 returning id`, [prot.slalom])).toHaveLength(0);
     expect(await as(db, u.coach, `delete from public.technical_test_protocols where id = $1 returning id`, [prot.slalom])).toHaveLength(0);
   });

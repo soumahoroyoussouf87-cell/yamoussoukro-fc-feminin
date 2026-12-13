@@ -31,9 +31,9 @@ describe("Projet de jeu du cahier des charges (§9)", () => {
     expect((await one<{ c: number }>(`select count(*)::int c from public.compactness_targets where club_id = $1`, [CLUB])).c).toBe(4);
   });
 
-  it("lecture avec evaluations.read ; rien pour la communication, l'administration ou les joueuses", async () => {
+  it("lecture avec evaluations.read ; rien pour la communication ou les joueuses (l'admin voit tout)", async () => {
     expect(await as(db, u.assistant, `select id from public.game_principles where version_id = $1`, [v1])).toHaveLength(41);
-    for (const k of ["comm", "admin", "player"]) expect(await as(db, u[k], `select id from public.game_principles`)).toHaveLength(0);
+    for (const k of ["comm", "player"]) expect(await as(db, u[k], `select id from public.game_principles`)).toHaveLength(0);
   });
 
   it("la version publiée est figée, même pour l'entraîneur principal", async () => {
