@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Download, Save } from "lucide-react";
+import { Download, ImageIcon, Save } from "lucide-react";
 import { toPng } from "html-to-image";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/form";
@@ -120,7 +120,8 @@ export function LineupEditor({
     if (pid) setFocus(pid);
   }
 
-  function save() {
+  const posterUrl = (id: string) => `/impression/affiche-onze/${matchId}?compo=${id}`;
+  function save(after?: (id: string) => void, failed?: () => void) {
     const payload: LineupPayload = {
       id: initial.id,
       label: label.trim() || "Composition principale",
@@ -134,9 +135,11 @@ export function LineupEditor({
     start(async () => {
       setMsg(null);
       const r = await onSave(matchId, payload);
-      if (r.error) setMsg({ tone: "err", text: r.error });
+      if (r.error) { setMsg({ tone: "err", text: r.error }); failed?.(); }
       else {
         setMsg({ tone: "ok", text: "Composition enregistrée (nouvelle version dans l'historique)." });
+        const id = r.id ?? initial.id;
+        if (id) after?.(id);
         if (!initial.id && r.id) router.replace(`/competition/rencontres/${matchId}/onze?compo=${r.id}`);
         else router.refresh();
       }
@@ -150,6 +153,22 @@ export function LineupEditor({
       if (r && r.error) setMsg({ tone: "err", text: r.error });
       else router.refresh();
     });
+  }
+  // Affiche du onze : on enregistre d'abord la composition affichée pour que l'affiche soit à jour.
+  function openPoster() {
+    if (!editable) {
+      if (initial.id) window.open(posterUrl(initial.id), "_blank");
+      return;
+    }
+    if (!starters.some((s) => s.player_id)) {
+      setMsg({ tone: "err", text: "Placez au moins une titulaire sur le terrain avant de créer l'affiche du onze." });
+      return;
+    }
+    const win = window.open("about:blank", "_blank");
+    save(
+      (id) => { if (win) win.location.href = posterUrl(id); else window.location.href = posterUrl(id); },
+      () => win?.close(),
+    );
   }
   async function exportPng() {
     if (!exportRef.current) return;
@@ -181,7 +200,8 @@ export function LineupEditor({
           <Badge variant={initial.status === "provisoire" ? "warning" : "success"} className="mb-2">{LINEUP_STATUS_LABELS[initial.status]}</Badge>
           <span className="flex-1" />
           <Button type="button" variant="outline" size="sm" onClick={exportPng}><Download />PNG</Button>
-          {editable ? <Button type="button" size="sm" onClick={save} disabled={pending}><Save />{pending ? "…" : "Enregistrer"}</Button> : null}
+          {editable ? <Button type="button" size="sm" variant="outline" onClick={() => save()} disabled={pending}><Save />{pending ? "…" : "Enregistrer"}</Button> : null}
+          {editable || initial.id ? <Button type="button" size="sm" onClick={openPoster} disabled={pending} title="Enregistre la composition puis ouvre l'affiche (portrait, story WhatsApp, dossards…)"><ImageIcon />Affiche du onze</Button> : null}
         </div>
         {msg ? <p role={msg.tone === "err" ? "alert" : "status"} className={cn("rounded-md px-3 py-2 text-sm font-medium", msg.tone === "err" ? "bg-danger/10 text-danger" : "bg-success/10 text-success")}>{msg.text}</p> : null}
 
