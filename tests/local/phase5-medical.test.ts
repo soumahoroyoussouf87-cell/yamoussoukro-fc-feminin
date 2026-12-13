@@ -29,8 +29,8 @@ beforeAll(async () => {
 }, 60_000);
 
 describe("Dossier médical (§38, schéma medical)", () => {
-  it("seul le staff médical déclare une blessure", async () => {
-    for (const k of ["fitness", "coach", "assistant", "analyst", "comm", "admin", "player"]) {
+  it("seuls le staff médical et l'administrateur déclarent une blessure", async () => {
+    for (const k of ["fitness", "coach", "assistant", "analyst", "comm", "player"]) {
       expect(await tryAs(db, u[k], save, [CLUB, null, player, "2026-11-20", "2026-12-05"])).toMatch(/staff médical/);
     }
     injury = (await as<{ id: string }>(db, u.medical, save, [CLUB, null, player, "2026-11-20", "2026-12-05"]))[0].id;
@@ -45,13 +45,13 @@ describe("Dossier médical (§38, schéma medical)", () => {
     }
   });
 
-  it("lecture réservée au staff médical, sans diagnostic", async () => {
+  it("lecture réservée au staff médical (et à l'administrateur), sans diagnostic", async () => {
     const r = (await as<{ j: Record<string, unknown>[] }>(db, u.medical, `select public.medical_injuries($1) j`, [CLUB]))[0].j;
     expect(r).toHaveLength(1);
     expect(r[0]).toMatchObject({ body_zone: "cuisse_arriere", side: "droite", phase: "soins", care_notes: "Glace, repos" });
     expect(r[0]).not.toHaveProperty("availability_id");
     expect((r[0].steps as unknown[]).length).toBe(1);
-    for (const k of ["fitness", "coach", "assistant", "admin", "player"]) {
+    for (const k of ["fitness", "coach", "assistant", "player"]) {
       expect(await tryAs(db, u[k], `select public.medical_injuries($1)`, [CLUB])).toMatch(/staff médical/);
     }
   });
@@ -109,7 +109,7 @@ describe("Récupération (questionnaire facultatif)", () => {
     expect(await as(db, u.fitness, ins, [CLUB, player, "2026-11-25"])).toHaveLength(1);
     expect(await as(db, u.medical, ins, [CLUB, player, "2026-11-26"])).toHaveLength(1);
     expect(await as(db, u.coach, ins, [CLUB, player, "2026-11-27"])).toHaveLength(1);
-    for (const k of ["assistant", "analyst", "comm", "admin", "player"]) {
+    for (const k of ["assistant", "analyst", "comm", "player"]) {
       expect(await tryAs(db, u[k], ins, [CLUB, player, "2026-11-24"])).toMatch(/row-level security/);
     }
   });
@@ -119,9 +119,9 @@ describe("Récupération (questionnaire facultatif)", () => {
     expect(await tryAs(db, u.fitness, `insert into public.wellness_records (club_id, player_id, recorded_on, fatigue) values ($1, $2, '2026-11-20', 6)`, [CLUB, player])).toMatch(/check/);
     expect(await tryAs(db, u.fitness, `insert into public.wellness_records (club_id, player_id, recorded_on) values ($1, $2, '2026-11-20')`, [CLUB, player])).toMatch(/check/);
   });
-  it("lecture : staff technique et médical ; rien pour l'analyste, la communication, l'admin, les joueuses ; hors journal général", async () => {
-    for (const k of ["fitness", "medical", "coach", "assistant"]) expect(await as(db, u[k], `select id from public.wellness_records`)).toHaveLength(3);
-    for (const k of ["analyst", "comm", "admin", "player"]) expect(await as(db, u[k], `select id from public.wellness_records`)).toHaveLength(0);
+  it("lecture : staff technique et médical ; rien pour l'analyste, la communication, les joueuses ; hors journal général", async () => {
+    for (const k of ["fitness", "medical", "coach", "assistant", "admin"]) expect(await as(db, u[k], `select id from public.wellness_records`)).toHaveLength(3);
+    for (const k of ["analyst", "comm", "player"]) expect(await as(db, u[k], `select id from public.wellness_records`)).toHaveLength(0);
     expect((await one<{ n: number }>(`select count(*)::int n from public.audit_logs where table_name = 'wellness_records'`)).n).toBe(0);
   });
 });

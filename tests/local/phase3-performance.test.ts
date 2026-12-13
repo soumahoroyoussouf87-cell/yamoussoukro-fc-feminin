@@ -49,7 +49,7 @@ describe("Accès aux référentiels et évaluations", () => {
   it("lecture réservée à evaluations.read", async () => {
     expect(await as(db, u.coach, `select id from public.evaluation_criteria`)).toHaveLength(92);
     expect(await as(db, u.analyst, `select id from public.evaluation_criteria`)).toHaveLength(92);
-    for (const k of ["comm", "admin", "player", "nobody"]) {
+    for (const k of ["comm", "player", "nobody"]) {
       expect(await as(db, u[k], `select id from public.evaluation_criteria`)).toHaveLength(0);
       expect(await as(db, u[k], `select id from public.evaluation_scores`)).toHaveLength(0);
     }

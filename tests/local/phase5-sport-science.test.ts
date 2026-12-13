@@ -45,9 +45,9 @@ describe("Protocoles types (§38)", () => {
     expect((await one<{ n: number }>(`select count(*)::int n from public.physical_test_protocols p join public.clubs c on c.id = p.club_id where c.name = 'Autre club'`)).n).toBe(11);
   });
 
-  it("lecture sportscience.read ; aucune lecture pour l'analyste, la communication, l'admin et les joueuses", async () => {
+  it("lecture sportscience.read ; aucune lecture pour l'analyste, la communication et les joueuses (l'admin voit tout)", async () => {
     for (const k of ["fitness", "coach", "assistant", "medical"]) expect(await as(db, u[k], `select id from public.physical_test_protocols where club_id = $1`, [CLUB])).toHaveLength(11);
-    for (const k of ["analyst", "comm", "admin", "player"]) expect(await as(db, u[k], `select id from public.physical_test_protocols`)).toHaveLength(0);
+    for (const k of ["analyst", "comm", "player"]) expect(await as(db, u[k], `select id from public.physical_test_protocols`)).toHaveLength(0);
   });
 
   it("gestion par sportscience.write (préparateur, entraîneur principal), versionnage, pas de suppression", async () => {
@@ -131,7 +131,7 @@ describe("Charges : RPE hors entraînement", () => {
   it("écriture : sportscience.write ou planning.write ; lecture : sportscience.read uniquement", async () => {
     expect(await tryAs(db, u.comm, `insert into public.rpe_records (club_id, player_id, source, activity_on, label, minutes, rpe) values ($1, $2, 'autre', '2026-11-21', 'Footing', 30, 4)`, [CLUB, player])).toMatch(/row-level security/);
     expect(await as(db, u.assistant, `select id from public.rpe_records`)).toHaveLength(2);
-    for (const k of ["analyst", "comm", "admin", "player"]) expect(await as(db, u[k], `select id from public.rpe_records`)).toHaveLength(0);
+    for (const k of ["analyst", "comm", "player"]) expect(await as(db, u[k], `select id from public.rpe_records`)).toHaveLength(0);
     expect(await as(db, u.medical, `delete from public.rpe_records returning id`)).toHaveLength(0);
   });
 

@@ -54,7 +54,7 @@ export default async function BilansPage({ searchParams }: PageProps<"/rapports/
                     <Button asChild size="sm"><Link href={`/rapports/bilans/${d}${q}`}>{canWriteDomain(ctx.permissions, d) ? "Ouvrir et commenter" : "Ouvrir"}</Link></Button>
                     <Button asChild size="sm" variant="outline"><Link href={`/impression/rapport-bilan/${d}${q}`} target="_blank"><Printer />PDF</Link></Button>
                   </>
-                ) : <p className="text-xs text-muted-foreground">{d === "medical" ? "Réservé au staff médical et à l'entraîneur principal." : "Votre rôle ne donne pas accès à ce bilan."}</p>}
+                ) : <p className="text-xs text-muted-foreground">{d === "medical" ? "Réservé au staff médical, à l'entraîneur principal et à l'administrateur." : "Votre rôle ne donne pas accès à ce bilan."}</p>}
               </CardContent>
             </Card>
           );

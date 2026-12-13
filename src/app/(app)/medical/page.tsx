@@ -39,7 +39,7 @@ export default async function MedicalPage() {
   return (
     <div>
       <PageHeader eyebrow="Sport science" title="Suivi médical"
-        description="Réservé au staff médical. Aucun diagnostic n'est enregistré : zone, contexte et étapes du retour au jeu. Le reste du staff voit seulement la disponibilité (indisponible, restreinte, disponible)." />
+        description="Réservé au staff médical (et à l'administrateur). Aucun diagnostic n'est enregistré : zone, contexte et étapes du retour au jeu. Le reste du staff voit seulement la disponibilité (indisponible, restreinte, disponible)." />
       <div className="grid gap-5 xl:grid-cols-[3fr_2fr]">
         <div className="space-y-5">
           <section aria-labelledby="open-title">
