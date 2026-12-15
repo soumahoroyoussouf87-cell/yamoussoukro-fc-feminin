@@ -1,6 +1,6 @@
 import {
   Activity, BarChart3, Bell, Bot, BookOpen, Brain, Calendar, CalendarDays, CalendarRange, ClipboardCheck,
-  ClipboardList, Clapperboard, Database, Dumbbell, FileText, Flag, FolderLock, Gauge, Goal, HeartPulse,
+  ClipboardList, Clapperboard, Database, Dumbbell, FileText, Flag, FolderLock, Gauge, Goal, HeartPulse, Scale,
   KeyRound, LayoutDashboard, LayoutTemplate, PenTool, Tags, ListChecks, ListTodo, type LucideIcon, Map, Medal, MonitorPlay, Network,
   PlaySquare, Repeat, Route, ScrollText, Settings, Shield, ShieldCheck, Shirt, Sparkles, Stethoscope, Swords,
   Target, Timer, Trophy, UserCheck, UserCog, Users, Video,
@@ -132,6 +132,7 @@ export const NAVIGATION: NavSection[] = [
       { label: "Données GPS", icon: Activity, href: "/sport-science/gps", phase: 5, permission: "sportscience.read" },
       { label: "Charges d'entraînement", icon: Dumbbell, href: "/sport-science/charges", phase: 5, permission: "sportscience.read" },
       { label: "Récupération", icon: HeartPulse, href: "/sport-science/recuperation", phase: 5, permission: "sportscience.read" },
+      { label: "Pesées", icon: Scale, href: "/sport-science/pesees", phase: 5, permission: "sportscience.read" },
       { label: "Suivi médical", icon: Stethoscope, href: "/medical", phase: 5, permission: "medical.read" },
     ],
   },
