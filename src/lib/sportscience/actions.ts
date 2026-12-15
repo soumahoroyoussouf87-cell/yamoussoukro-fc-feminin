@@ -332,3 +332,36 @@ export async function deleteGpsSession(id: string): Promise<R> {
   revalidatePath("/sport-science", "layout");
   redirect("/sport-science/gps");
 }
+
+// ----------------------------------------------------------------- Pesées
+const measurementRow = z.object({
+  playerId: uuid,
+  weight_kg: z.number().min(25, "Poids : 25 à 150 kg").max(150, "Poids : 25 à 150 kg").nullable(),
+  height_cm: z.number().int("Taille en cm entiers").min(120, "Taille : 120 à 210 cm").max(210, "Taille : 120 à 210 cm").nullable(),
+});
+
+/** Enregistre les pesées d'un jour. Un poids vidé efface la pesée de ce jour. */
+export async function saveMeasurements(date: string, rows: z.input<typeof measurementRow>[]): Promise<R> {
+  const ctx = await requireStaff();
+  if (!can(ctx, "sportscience.write") && !can(ctx, "medical.write")) return { error: "Action non autorisée pour votre rôle." };
+  const s = z.array(measurementRow).min(1).max(60).safeParse(rows);
+  if (!z.iso.date().safeParse(date).success || !s.success) return { error: s.success ? "Date invalide." : s.error.issues[0].message };
+  const supabase = await createClient();
+  const empty = s.data.filter((r) => r.weight_kg == null).map((r) => r.playerId);
+  const keep = s.data.filter((r) => r.weight_kg != null);
+  if (keep.some((r) => r.height_cm == null)) return { error: "Indiquez la taille pour calculer l'IMC." };
+  if (empty.length) {
+    const { error } = await supabase.from("body_measurements").delete().eq("measured_on", date).in("player_id", empty);
+    if (error) return { error: dbError(error, "Effacement refusé.") };
+  }
+  if (keep.length) {
+    const { error } = await supabase.from("body_measurements").upsert(
+      keep.map((r) => ({ club_id: ctx.clubId, player_id: r.playerId, measured_on: date, weight_kg: r.weight_kg!, height_cm: r.height_cm! })),
+      { onConflict: "player_id,measured_on" },
+    );
+    if (error) return { error: error.code === "23514" && error.message ? error.message : dbError(error, "Enregistrement refusé.") };
+  }
+  revalidatePath("/sport-science/pesees");
+  revalidatePath("/effectif", "layout");
+  return {};
+}

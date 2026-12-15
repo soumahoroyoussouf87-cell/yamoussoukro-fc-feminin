@@ -10,6 +10,7 @@ export function SportNav() {
         { href: "/sport-science/rpe", label: "RPE matchs et séances complémentaires" },
         { href: "/sport-science/gps", label: "Données GPS" },
         { href: "/sport-science/recuperation", label: "Récupération" },
+        { href: "/sport-science/pesees", label: "Pesées" },
       ]}
     />
   );

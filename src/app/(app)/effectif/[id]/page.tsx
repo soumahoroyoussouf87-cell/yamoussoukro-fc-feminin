@@ -14,6 +14,7 @@ import { DocumentActions, DocumentUpload } from "@/components/players/documents"
 import { ArchiveButton } from "@/components/players/archive-button";
 import { AvailabilityForm } from "@/components/players/availability-form";
 import { ageFrom, formatDate } from "@/lib/utils";
+import { BMI_NOTE, fmt1, fmtDelta } from "@/lib/sportscience/body";
 import { getMinObservations, getPublishedVersion, loadObservations } from "@/lib/performance/data";
 import { aggregatePlayer, DIMENSIONS as PERF_DIMENSIONS } from "@/lib/performance/engine";
 
@@ -44,7 +45,7 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/e
     .maybeSingle();
   if (!p) notFound();
 
-  const [photos, { data: seasons }, { data: availability }, { data: docs }, { data: licence }] = await Promise.all([
+  const [photos, { data: seasons }, { data: availability }, { data: docs }, { data: licence }, { data: weighings }] = await Promise.all([
     signPhotos("player-photos", [p.photo_path]),
     supabase.from("player_seasons").select("shirt_number, tactical_role, status, seasons(label), teams(name)").eq("player_id", id),
     can(ctx, "availability.read")
@@ -56,6 +57,9 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/e
     // Licence fédérale : confidentielle, réservée à l'administration du club (RLS).
     can(ctx, "players.documents.read")
       ? supabase.from("player_licences").select("licence_number, category").eq("player_id", id).maybeSingle()
+      : Promise.resolve({ data: null }),
+    can(ctx, "sportscience.read") || can(ctx, "medical.read")
+      ? supabase.from("body_measurements").select("id, measured_on, weight_kg, height_cm, bmi").eq("player_id", id).order("measured_on", { ascending: false }).limit(24)
       : Promise.resolve({ data: null }),
   ]);
 
@@ -155,6 +159,50 @@ export default async function PlayerPage({ params, searchParams }: PageProps<"/e
               )}
             </div>
             {can(ctx, "availability.write") ? <AvailabilityForm players={[{ id, name: `${p.first_name} ${p.last_name}` }]} fixedPlayer /> : null}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {weighings ? (
+        <Card id="pesees">
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <CardTitle className="text-base">Pesées et IMC</CardTitle>
+            <Link href="/sport-science/pesees" className="text-sm text-primary-text hover:underline">Saisir une pesée</Link>
+          </CardHeader>
+          <CardContent>
+            {weighings.length ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b text-left text-xs text-muted-foreground">
+                      <th scope="col" className="py-2 pr-2 font-medium">Date</th>
+                      <th scope="col" className="px-2 text-right font-medium">Taille</th>
+                      <th scope="col" className="px-2 text-right font-medium">Poids</th>
+                      <th scope="col" className="px-2 text-right font-medium">Évolution</th>
+                      <th scope="col" className="px-2 text-right font-medium">IMC</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {weighings.map((w, i) => {
+                      const prev = weighings[i + 1];
+                      const delta = prev ? Math.round((Number(w.weight_kg) - Number(prev.weight_kg)) * 10) / 10 : null;
+                      return (
+                        <tr key={w.id} className="border-b last:border-0">
+                          <td className="py-1.5 pr-2">{formatDate(w.measured_on)}</td>
+                          <td className="px-2 text-right tabular-nums">{w.height_cm} cm</td>
+                          <td className="px-2 text-right font-semibold tabular-nums">{fmt1(Number(w.weight_kg))} kg</td>
+                          <td className="px-2 text-right tabular-nums">{delta == null ? "—" : `${fmtDelta(delta)} kg`}</td>
+                          <td className="px-2 text-right tabular-nums">{fmt1(w.bmi == null ? null : Number(w.bmi))}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                <p className="mt-2 text-xs text-muted-foreground">{BMI_NOTE}</p>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">Aucune pesée enregistrée.</p>
+            )}
           </CardContent>
         </Card>
       ) : null}

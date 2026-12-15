@@ -2858,6 +2858,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"body_measurements": {
+                  Row: {
+                    "bmi": number | null,"club_id": string,"created_at": string,"height_cm": number,"id": string,"measured_on": string,"note": string | null,"player_id": string,"recorded_by": string | null,"updated_at": string,"weight_kg": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id": string,"created_at"?: string,"height_cm": number,"id"?: string,"measured_on": string,"note"?: string | null,"player_id": string,"recorded_by"?: string | null,"updated_at"?: string,"weight_kg": number
+                  }
+                  Update: {
+                    "club_id"?: string,"created_at"?: string,"height_cm"?: number,"id"?: string,"measured_on"?: string,"note"?: string | null,"player_id"?: string,"recorded_by"?: string | null,"updated_at"?: string,"weight_kg"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "body_measurements_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "body_measurements_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_current_availability"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "body_measurements_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"wellness_records": {
                   Row: {
                     "club_id": string,"created_at": string,"fatigue": number | null,"id": string,"mood": number | null,"note": string | null,"player_id": string,"recorded_by": string | null,"recorded_on": string,"sleep_hours": number | null,"sleep_quality": number | null,"soreness": number | null,"stress": number | null,"updated_at": string
